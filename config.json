@@ -1,0 +1,26 @@
+{
+  "eventName": "Yorug'lik shousi",
+  "publicUrl": "",
+  "port": 3000,
+  "leadMs": 300,
+  "logo": "/assets/logo.svg",
+  "finalText": "Rahmat!",
+  "zones": [
+    { "id": "A", "name": "A sektor" },
+    { "id": "B", "name": "B sektor" },
+    { "id": "C", "name": "C sektor" },
+    { "id": "D", "name": "D sektor" },
+    { "id": "E", "name": "E sektor" }
+  ],
+  "presetColors": [
+    { "name": "Oq", "color": "#ffffff" },
+    { "name": "Qizil", "color": "#ff0000" },
+    { "name": "Ko'k", "color": "#0030ff" },
+    { "name": "Yashil", "color": "#00d030" },
+    { "name": "Oltin", "color": "#ffae00" },
+    { "name": "Binafsha", "color": "#9000ff" },
+    { "name": "Pushti", "color": "#ff1080" },
+    { "name": "Moviy", "color": "#00c8ff" },
+    { "name": "To'q sariq", "color": "#ff5000" }
+  ]
+}

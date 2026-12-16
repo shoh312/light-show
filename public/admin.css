@@ -1,0 +1,87 @@
+/* Boshqaruv paneli qorong'i zalda ishlatiladi: fon to'q, matn aniq, STOP doim ko'rinadi. */
+:root { --bg: #0e1017; --card: #181b25; --line: #2e3342; --text: #f1f2f6; --muted: #a0a6b8; --gold: #ffc53d; --red: #e5202b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1rem; }
+.muted { color: var(--muted); font-size: .87rem; }
+.grow { flex: 1; }
+
+button, .file, select, input[type=text], input[type=password] {
+  min-height: 40px; padding: 8px 13px; font: inherit; color: var(--text);
+  background: #262b39; border: 1px solid var(--line); border-radius: 8px;
+}
+button, .file { cursor: pointer; font-weight: 600; }
+button:hover, .file:hover { background: #343a4c; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible, .file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.primary { background: var(--gold); border-color: var(--gold); color: #000; }
+button.add { background: none; color: var(--muted); }
+button.add:hover { color: var(--text); }
+kbd { font: 600 .75rem system-ui, sans-serif; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; opacity: .75; }
+input[type=range] { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--gold); }
+input[type=color] { width: 48px; height: 40px; padding: 2px; background: none; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
+select, input[type=text], input[type=password] { width: 100%; }
+label { display: block; color: var(--muted); }
+label.inline { display: flex; align-items: center; gap: 8px; }
+output { float: right; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.file { display: inline-flex; align-items: center; position: relative; color: var(--text); }
+.file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+#login { max-width: 320px; margin: 18vh auto 0; padding: 20px; display: grid; gap: 12px; }
+#login-error { color: #ff8d7d; min-height: 1.4em; }
+
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: stretch; gap: 16px; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stats { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 2px 22px; color: var(--muted); }
+.stats b { color: var(--text); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.stats .total b { font-size: 2.1rem; line-height: 1; }
+#link.ok { color: #5fd38a; }
+#link.bad { color: #ff8d7d; font-weight: 700; }
+#stop { min-width: 190px; min-height: 60px; font-size: 1.7rem; font-weight: 900; background: var(--red); border-color: var(--red); color: #fff; }
+#stop:hover { background: #ff3b45; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; padding: 16px 18px 40px; max-width: 1500px; margin: auto; }
+.controls { display: grid; gap: 14px; align-content: start; }
+.card { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.card .actions { margin-top: auto; display: flex; gap: 8px; }
+.card .actions button:first-child { flex: 1; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+
+#preview { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 6px; }
+#preview div { position: relative; height: 74px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+#preview span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 7px; display: flex; justify-content: space-between; gap: 4px; font-size: .82rem; background: rgb(0 0 0 / .72); white-space: nowrap; }
+#preview i { position: absolute; inset: 0 0 24px; display: grid; place-items: center; font: 800 1.4rem system-ui, sans-serif; }
+
+#presets button { display: flex; align-items: center; gap: 8px; }
+#presets i, .cue i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .3); }
+#split label { text-align: center; font-size: .85rem; }
+#split input { display: block; }
+#logo-preview { width: 40px; height: 40px; object-fit: contain; background: #000; border-radius: 6px; }
+
+.cues { display: flex; flex-direction: column; gap: 12px; align-self: start; position: sticky; top: 98px; max-height: calc(100vh - 115px); }
+#next { flex: none; min-height: 76px; font-size: 1.25rem; background: var(--gold); border-color: var(--gold); color: #000; overflow-wrap: anywhere; }
+#next:hover { background: #ffd470; }
+#cues { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 8px; overflow-y: auto; }
+.cue { display: grid; gap: 8px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; }
+.cue.next { border-left-color: var(--gold); }
+.cue.live { background: #24304a; }
+.cue .row { flex-wrap: nowrap; }
+.cue input[type=text] { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; }
+.cue select { width: auto; min-height: 34px; padding: 4px; }
+.cue button { min-height: 34px; min-width: 34px; padding: 4px 8px; }
+.cue .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#toast { position: fixed; z-index: 9; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 18px; background: #fff; color: #000; font-weight: 600; border-radius: 8px; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .cues { position: static; max-height: none; order: -1; }
+  #cues { max-height: 45vh; }
+  header { padding: 8px 12px; }
+  #stop { min-width: 120px; }
+  #stop kbd { display: none; }
+}

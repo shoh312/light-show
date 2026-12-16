@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "cues": [
+    { "name": "Ochilish: sekin puls", "effect": { "type": "pulse", "color": "#0030ff", "periodMs": 5000 }, "torch": null },
+    { "name": "To'lqin orqaga", "effect": { "type": "wave", "color": "#ffae00", "direction": "forward", "stepMs": 400 }, "torch": null },
+    { "name": "Uchqunlar", "effect": { "type": "sparkle", "color": "#ffffff", "density": 0.15 }, "torch": null },
+    { "name": "Musiqa 120 BPM", "effect": { "type": "bpm", "color": "#ff1080", "bpm": 120 }, "torch": null },
+    { "name": "Qorong'ilik", "effect": { "type": "blackout" }, "torch": { "mode": "off" } },
+    { "name": "Sanoq va final", "effect": { "type": "countdown", "from": 10, "then": { "type": "logo", "text": "Rahmat!", "image": true, "flash": true } }, "torch": null },
+    { "name": "Fonarlar yonadi", "effect": null, "torch": { "mode": "on" } }
+  ]
+}

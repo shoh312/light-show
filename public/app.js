@@ -1,0 +1,152 @@
+/* Ishtirokchi sahifasi: qo'shilish, ulanish va effektlarni ko'rsatish. */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var config = null, zone = null, torchOk = false, socket = null, clock = null;
+  var timeline = new Sync.Timeline();
+  var stage = new Stage($('show'));
+
+  /* ---------- Xotira (inkognito rejimida yopiq bo'lishi mumkin) ---------- */
+
+  function load(store, key) { try { return window[store].getItem(key); } catch (e) { return null; } }
+  function save(store, key, value) { try { window[store].setItem(key, value); } catch (e) { /* shart emas */ } }
+
+  // Tasodifiy belgi: qayta ulangan telefon ikki marta sanalmasligi uchun. Shaxsiy ma'lumot emas.
+  var clientId = load('sessionStorage', 'id');
+  if (!clientId) {
+    clientId = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    save('sessionStorage', 'id', clientId);
+  }
+  var seed = 0;
+  for (var i = 0; i < clientId.length; i++) seed = (Math.imul(seed, 31) + clientId.charCodeAt(i)) | 0;
+
+  /* ---------- Qo'shilish oynasi ---------- */
+
+  function showForm(data) {
+    config = data;
+    document.title = $('event').textContent = data.eventName;
+    var saved = load('localStorage', 'zone');
+    data.zones.forEach(function (z) {
+      var label = document.createElement('label');
+      var input = document.createElement('input');
+      var span = document.createElement('span');
+      input.type = 'radio';
+      input.name = 'zone';
+      input.value = z.id;
+      input.checked = z.id === saved || data.zones.length === 1;
+      input.onchange = function () { $('hint').textContent = ''; };
+      span.textContent = z.name;
+      label.appendChild(input);
+      label.appendChild(span);
+      $('zones').appendChild(label);
+    });
+  }
+
+  function loadConfig() {
+    fetch('/api/config')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(showForm)
+      .catch(function () { setTimeout(loadConfig, 1500); });
+  }
+  loadConfig();
+  $('lock').hidden = 'wakeLock' in navigator;
+
+  $('go').onclick = function () {
+    var picked = document.querySelector('#zones input:checked');
+    if (!picked) {
+      $('hint').textContent = config ? 'Avval sektoringizni tanlang' : 'Sahifa yuklanmoqda, biroz kuting';
+      return;
+    }
+    zone = picked.value;
+    save('localStorage', 'zone', zone);
+    $('join').hidden = true;
+    $('show').hidden = false;
+
+    fullscreen();
+    keepAwake();
+    Torch.init(function (ok) {
+      torchOk = ok;
+      // Ulanish yo'q bo'lsa, holat baribir keyingi "join" bilan ketadi
+      if (socket.connected) socket.emit('torch', ok);
+    });
+    connect();
+    requestAnimationFrame(render);
+  };
+
+  /* ---------- Ekran: to'liq va o'chmaydigan ---------- */
+
+  function fullscreen() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return; // iPhone'da yo'q
+    el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+  }
+  $('show').onclick = fullscreen; // tasodifan chiqib ketgan bo'lsa, ekranga tegish kifoya
+
+  function keepAwake() {
+    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(function () {});
+  }
+
+  /* ---------- Ulanish ---------- */
+
+  function connect() {
+    socket = io({
+      transports: ['websocket', 'polling'],
+      tryAllTransports: true,
+      reconnectionDelay: 500,
+      reconnectionDelayMax: 3000 // 300 telefon bir paytda qaytsa ham tasodifiy tarqaladi
+    });
+    clock = new Sync.ServerClock(function () { return socket.timeout(2000).emitWithAck('time'); });
+
+    socket.on('connect', function () {
+      clock.sync(9, true);
+      socket.emit('join', { id: clientId, zone: zone, torch: torchOk }, function (res) {
+        timeline.receive(res.state, true);
+        setTimeout(function () { stage.setLogo(res.logoUrl); }, Math.random() * 2000);
+      });
+    });
+    socket.on('state', function (state) { timeline.receive(state); });
+    // Rasm 300 telefonga bir lahzada yuklanmasin
+    socket.on('logo', function (url) {
+      setTimeout(function () { stage.setLogo(url); }, Math.random() * 3000);
+    });
+
+    // Telefon soatlari sekin farqlanadi: vaqti-vaqti bilan qayta o'lchaymiz
+    setInterval(function () { if (socket.connected) clock.sync(5); }, 20000 + Math.random() * 10000);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      keepAwake(); // tizim yashirin sahifaning Wake Lock'ini bekor qiladi
+      resume();
+    });
+    window.addEventListener('online', resume);
+  }
+
+  function resume() {
+    if (socket.connected) clock.sync(7, true); // uyqu paytida lokal soat to'xtagan bo'lishi mumkin
+    else socket.connect();
+  }
+
+  /* ---------- Kadr chizish ---------- */
+
+  var zoneIndex = -1;
+  function render() {
+    requestAnimationFrame(render);
+    var now = clock.now();
+    var effect = now === null ? null : timeline.at('effect', now);
+    var status = socket.connected ? '' : 'Qayta ulanmoqda...';
+
+    if (effect) {
+      if (zoneIndex < 0) zoneIndex = config.zones.findIndex(function (z) { return z.id === zone; });
+      stage.draw(Effects.frame(effect, now - effect.at, {
+        zone: zone, zoneIndex: zoneIndex, zoneCount: config.zones.length, seed: seed
+      }));
+      var torch = timeline.at('torch', now);
+      Torch.set(Effects.torchOn(torch, now - torch.at));
+      if (socket.connected && effect.idle) status = 'Ulandingiz ✓ Kuting...';
+    } else {
+      status = 'Ulanmoqda...';
+    }
+    if ($('status').textContent !== status) $('status').textContent = status;
+  }
+})();

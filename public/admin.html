@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boshqaruv paneli</title>
+<link rel="icon" href="/assets/logo.svg">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Boshqaruv paneli</h1>
+  <label for="password">Parol</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="primary">Kirish</button>
+  <p id="login-error" role="alert"></p>
+</form>
+
+<div id="panel" hidden>
+  <header>
+    <div class="stats">
+      <div class="total"><b id="total">0</b> ulangan</div>
+      <div><b id="torches">0</b> fonarli</div>
+      <div id="link" class="ok">Aloqa bor</div>
+    </div>
+    <button id="stop" type="button">STOP <kbd>Esc</kbd></button>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div>
+        <div id="preview"></div>
+        <p id="now" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h2>Rang</h2>
+        <div class="row" id="presets"></div>
+        <div class="row">
+          <label class="inline">Asosiy rang <input type="color" id="main" value="#ffffff"></label>
+          <button type="button" data-run="color">Shu rangni yoqish</button>
+          <button type="button" class="add" data-add="color">+ Ssenariy</button>
+          <span class="grow"></span>
+          <button type="button" data-run="blackout">Ekranlarni o'chirish</button>
+          <button type="button" class="add" data-add="blackout">+ Ssenariy</button>
+        </div>
+        <p class="muted">Puls, strobe, BPM, to'lqin va uchqun ham asosiy rangda ishlaydi.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card" data-card="pulse">
+          <h2>Puls</h2>
+          <label>Davri <output></output><input type="range" id="pulse-period" min="1" max="10" step="0.5" value="3" data-unit=" s"></label>
+        </div>
+        <div class="card" data-card="strobe">
+          <h2>Strobe</h2>
+          <label>Chastota <output></output><input type="range" id="strobe-hz" min="0.5" max="3" step="0.5" value="2" data-unit=" Hz"></label>
+        </div>
+        <div class="card" data-card="bpm">
+          <h2>BPM</h2>
+          <label>Temp <output></output><input type="range" id="bpm-bpm" min="30" max="180" step="1" value="120" data-unit=" BPM"></label>
+        </div>
+        <div class="card" data-card="sparkle">
+          <h2>Uchqun</h2>
+          <label>Zichlik <output></output><input type="range" id="sparkle-density" min="2" max="60" step="1" value="15" data-unit="%"></label>
+        </div>
+        <div class="card" data-card="wave">
+          <h2>To'lqin</h2>
+          <label>Yo'nalish <select id="wave-dir"><option value="forward">Oldindan orqaga</option><option value="backward">Orqadan oldinga</option></select></label>
+          <label>Har bir zonada <output></output><input type="range" id="wave-step" min="100" max="2000" step="50" value="400" data-unit=" ms"></label>
+        </div>
+        <div class="card" data-card="split">
+          <h2>Bo'linish</h2>
+          <div class="row" id="split"></div>
+        </div>
+        <div class="card" data-card="logo">
+          <h2>Logotip va matn</h2>
+          <label>Matn <input type="text" id="logo-text" maxlength="120"></label>
+          <label class="inline"><input type="checkbox" id="logo-image" checked> Rasm bilan</label>
+          <label class="inline"><input type="checkbox" id="logo-flash"> Oq chaqnash bilan</label>
+          <div class="row"><img id="logo-preview" alt="Joriy logotip"><label class="file">Rasm yuklash<input type="file" id="logo-file" accept="image/*"></label></div>
+        </div>
+        <div class="card" data-card="countdown">
+          <h2>Sanoq 10 → 0</h2>
+          <label>Oxirida <select id="count-then">
+            <option value="final">Oq chaqnash + logotip</option>
+            <option value="logo">Logotip va matn</option>
+            <option value="color">Asosiy rang</option>
+            <option value="pulse">Puls</option>
+            <option value="strobe">Strobe</option>
+            <option value="bpm">BPM</option>
+            <option value="wave">To'lqin</option>
+            <option value="sparkle">Uchqun</option>
+            <option value="split">Bo'linish</option>
+            <option value="blackout">Qorong'ilik</option>
+          </select></label>
+          <p class="muted">Effekt sozlamalari o'z kartasidan olinadi.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Fonar (Android)</h2>
+        <div class="row">
+          <button type="button" data-torch="on">Yoqish</button>
+          <button type="button" data-torch="off">O'chirish</button>
+          <button type="button" data-torch="blink">Miltillash</button>
+          <label class="grow">Chastota <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="1" data-unit=" Hz"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="cues">
+      <button id="next" type="button"><span id="next-label"></span> <kbd>Space</kbd></button>
+      <div class="row">
+        <h2 class="grow">Ssenariy</h2>
+        <button type="button" id="cue-save">Saqlash</button>
+        <label class="file">Yuklash<input type="file" id="cue-load" accept=".json,application/json"></label>
+      </div>
+      <ol id="cues"></ol>
+      <p class="muted" id="cues-empty">Ssenariy bo'sh. Effektni sozlab, "+ Ssenariy" tugmasini bosing.</p>
+      <p class="muted"><kbd>1</kbd>–<kbd>9</kbd> tayyor ranglar</p>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script src="/vendor/socket.io.js"></script>
+<script src="/shared/effects.js"></script>
+<script src="/shared/sync.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
