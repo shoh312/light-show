@@ -166,7 +166,7 @@ fi
 
 write_nginx() {
     local proxy="
-    client_max_body_size 2m;
+    client_max_body_size 5m;
     location / {
         proxy_pass http://127.0.0.1:${PORT};
         proxy_http_version 1.1;

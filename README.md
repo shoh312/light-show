@@ -93,12 +93,13 @@ cloudflared tunnel run --url http://localhost:3000 light-show
 | Klavish | Amal |
 |---|---|
 | `Space` | Ssenariydagi keyingi qadam |
-| `Esc` | STOP: ekran va fonar darhol o'chadi |
+| `Esc` | STOP: ekran, fonar va ovoz darhol o'chadi |
 | `1`–`9` | Tayyor ranglar |
 
 - **Asosiy rang** puls, strobe, BPM, to'lqin va uchqunga ham ta'sir qiladi. Tayyor rang tugmasi rangni darhol yoqadi.
-- **Ekranlarni o'chirish** faqat ekranni qoraytiradi, fonar alohida boshqariladi. **STOP** ikkalasini ham o'chiradi.
-- **Ssenariy**: effektni sozlab "+ Ssenariy" ni bosing. Har bir qadamga fonar buyrug'ini qo'shish mumkin. Ro'yxat shu brauzerda saqlanadi, "Saqlash" uni JSON fayl qilib beradi. Namuna: `examples/ssenariy.json`.
+- **Ekranlarni o'chirish** faqat ekranni qoraytiradi, fonar alohida boshqariladi. **STOP** hammasini o'chiradi.
+- **Ovoz** ham alohida boshqariladi: zarba (BPM), jiringlash, portlash, sirena, sanoq signali yoki yuklangan musiqa (4 MB gacha). Telefonlar karnayi har xil kechikadi va ovoz zal bo'ylab sekin tarqaladi, shuning uchun qisqa signallar yaxshi eshitiladi, musiqada esa aks-sado bo'ladi. Asosiy musiqani zal karnaylaridan bering. Yuklangan musiqa server qayta ishga tushsa yo'qoladi.
+- **Ssenariy**: effektni sozlab "+ Ssenariy" ni bosing. Har bir qadamga fonar va ovoz buyrug'ini qo'shish mumkin. Ro'yxat shu brauzerda saqlanadi, "Saqlash" uni JSON fayl qilib beradi. Namuna: `examples/ssenariy.json`.
 - Ssenariy oxirida `Space` avval boshiga qaytaradi, keyingi bosishda qaytadan boshlanadi.
 - Panel tepasidagi katakchalar har bir zona hozir nima ko'rsatayotganini jonli ko'rsatadi.
 
@@ -138,7 +139,7 @@ Mantiq testlari: `npm test`.
 
 **Boshlashdan oldin e'lon qiling**
 - [ ] Miltillovchi yorug'lik bo'ladi, sezgir odamlar qatnashmasin
-- [ ] Yorqinlik maksimal, quvvat tejash rejimi o'chiq
+- [ ] Yorqinlik va ovoz maksimal, jimlik rejimi o'chiq, quvvat tejash rejimi o'chiq
 - [ ] O'z sektoringizni to'g'ri tanlang
 - [ ] Android'da kamera so'raladi: bu faqat fonar uchun, tasvir yozilmaydi va yuborilmaydi
 
@@ -164,7 +165,7 @@ server/config.js           config.json, .env, LAN manzillar
 public/shared/effects.js   Effektlar: vaqt -> rang (sof funksiyalar)
 public/shared/sync.js      Umumiy soat va buyruqlar navbati
 public/shared/stage.js     Kadrni ekranga chizish
-public/index.html, app.js, torch.js   Ishtirokchi
+public/index.html, app.js, torch.js, sound.js   Ishtirokchi
 public/screen.*            Katta ekran
 public/admin.*             Boshqaruv paneli
 scripts/loadtest.js        Yuklama testi

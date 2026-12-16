@@ -64,11 +64,12 @@
   function Timeline() {
     this.effect = { current: null, queue: [], lastId: 0 };
     this.torch = { current: null, queue: [], lastId: 0 };
+    this.sound = { current: null, queue: [], lastId: 0 };
   }
 
   /** @param reset  ulanish/qayta ulanish: eski navbat o'rniga server holati olinadi */
   Timeline.prototype.receive = function (state, reset) {
-    ['effect', 'torch'].forEach(function (name) {
+    ['effect', 'torch', 'sound'].forEach(function (name) {
       var ch = this[name], item = state[name];
       if (state.stop || reset) {
         ch.current = item;
@@ -80,7 +81,7 @@
     }, this);
   };
 
-  /** Hozir bajarilayotgan buyruq ('effect' yoki 'torch'). */
+  /** Hozir bajarilayotgan buyruq ('effect', 'torch' yoki 'sound'). */
   Timeline.prototype.at = function (name, now) {
     var ch = this[name];
     while (ch.queue.length && ch.queue[0].at <= now) ch.current = ch.queue.shift();

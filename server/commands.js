@@ -61,4 +61,13 @@ function normalizeTorch(t) {
   throw new CommandError('Fonar buyrug\'i noto\'g\'ri');
 }
 
-module.exports = { normalizeEffect, normalizeTorch, CommandError };
+function normalizeSound(s) {
+  switch (s && s.mode) {
+    case 'off': case 'chime': case 'boom': case 'siren': case 'track': return { mode: s.mode };
+    case 'beat': return { mode: 'beat', bpm: number(s.bpm, 30, 240, 'bpm') };
+    case 'countdown': return { mode: 'countdown', from: Math.round(number(s.from ?? 10, 1, 60, 'from')) };
+    default: throw new CommandError('Ovoz buyrug\'i noto\'g\'ri');
+  }
+}
+
+module.exports = { normalizeEffect, normalizeTorch, normalizeSound, CommandError };

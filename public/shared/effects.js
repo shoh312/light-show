@@ -129,8 +129,25 @@
     return t % period < period / 2;
   }
 
+  /** Ovozning [from, to) ms oralig'ida boshlanadigan notalari: [{ t, kind }]. */
+  function notes(sound, from, to) {
+    var list = [], step, count;
+    from = Math.max(0, from);
+    if (sound.mode === 'beat') { step = 60000 / sound.bpm; count = Infinity; }
+    else if (sound.mode === 'countdown') { step = 1000; count = sound.from + 2; }
+    else if (sound.mode === 'off' || sound.mode === 'track') return list;
+    else { step = 1; count = 1; } // bir martalik signal
+    for (var k = Math.ceil(from / step); k < count && k * step < to; k++) {
+      list.push({
+        t: k * step,
+        kind: sound.mode !== 'countdown' ? sound.mode : k > sound.from ? 'boom' : 'tick'
+      });
+    }
+    return list;
+  }
+
   return {
     MAX_HZ: MAX_HZ, MAX_BPM: MAX_BPM,
-    frame: frame, torchOn: torchOn, countdownMs: countdownMs
+    frame: frame, torchOn: torchOn, notes: notes, countdownMs: countdownMs
   };
 });

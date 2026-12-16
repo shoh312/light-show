@@ -65,15 +65,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; pa
 .cues { display: flex; flex-direction: column; gap: 12px; align-self: start; position: sticky; top: 98px; max-height: calc(100vh - 115px); }
 #next { flex: none; min-height: 76px; font-size: 1.25rem; background: var(--gold); border-color: var(--gold); color: #000; overflow-wrap: anywhere; }
 #next:hover { background: #ffd470; }
-#cues { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 8px; overflow-y: auto; }
-.cue { display: grid; gap: 8px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; }
+#cues { list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; overflow-y: auto; }
+.cue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; }
 .cue.next { border-left-color: var(--gold); }
 .cue.live { background: #24304a; }
 .cue .row { flex-wrap: nowrap; }
 .cue input[type=text] { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; }
-.cue select { width: auto; min-height: 34px; padding: 4px; }
+.cue select { flex: 1; min-width: 0; min-height: 34px; padding: 4px; }
 .cue button { min-height: 34px; min-width: 34px; padding: 4px 8px; }
-.cue .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cue .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 #toast { position: fixed; z-index: 9; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 18px; background: #fff; color: #000; font-weight: 600; border-radius: 8px; }
 

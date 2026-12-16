@@ -63,10 +63,12 @@
     timeline.receive(data.state, true);
     showStats(data.stats);
     showLogo(data.logoUrl);
+    showTrack(data.trackUrl);
   });
   socket.on('state', (state) => timeline.receive(state));
   socket.on('stats', showStats);
   socket.on('logo', showLogo);
+  socket.on('track', showTrack);
   setInterval(() => { if (socket.connected) clock.sync(5); }, 20000);
 
   function setLink(ok) {
@@ -84,6 +86,8 @@
     $('logo-preview').hidden = !url;
     if (url) $('logo-preview').src = url;
   }
+
+  function showTrack(url) { $('track-play').disabled = !url; }
 
   /* ---------- Buyruq yuborish ---------- */
 
@@ -124,6 +128,13 @@
     countdown: () => ({ type: 'countdown', from: 10, then: read[$('count-then').value]() }),
   };
 
+  /** Kartaning to'liq buyrug'i: effekt va (sanoqda) unga hamroh ovoz. */
+  const command = (name) => ({
+    effect: read[name](),
+    sound: name === 'countdown' && $('count-sound').checked ? { mode: 'countdown', from: 10 } : null,
+  });
+  const soundOf = (mode) => (mode === 'beat' ? { mode, bpm: +$('bpm-bpm').value } : mode === 'countdown' ? { mode, from: 10 } : { mode });
+
   /** Effektning odam o'qiydigan nomi. Noma'lum effektda xato tashlaydi. */
   function describe(e) {
     switch (e.type) {
@@ -141,6 +152,7 @@
     }
   }
   const TORCH = { on: 'yoniq', off: 'o\'chiq', blink: 'miltillaydi' };
+  const SOUND = { off: 'o\'chiq', beat: 'zarba', chime: 'jiringlash', boom: 'portlash', siren: 'sirena', track: 'musiqa', countdown: 'sanoq signali' };
 
   /* ---------- Boshqaruv elementlari ---------- */
 
@@ -150,11 +162,12 @@
     run.dataset.run = add.dataset.add = card.dataset.card;
     card.append(el('div', { className: 'actions' }, run, add));
   });
-  document.querySelectorAll('[data-run]').forEach((b) => { b.onclick = () => send({ effect: read[b.dataset.run]() }); });
-  document.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => addCue(read[b.dataset.add]()); });
+  document.querySelectorAll('[data-run]').forEach((b) => { b.onclick = () => send(command(b.dataset.run)); });
+  document.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => addCue(command(b.dataset.add)); });
   document.querySelectorAll('[data-torch]').forEach((b) => {
     b.onclick = () => send({ torch: { mode: b.dataset.torch, hz: +$('torch-hz').value } });
   });
+  document.querySelectorAll('[data-sound]').forEach((b) => { b.onclick = () => send({ sound: soundOf(b.dataset.sound) }); });
   document.querySelectorAll('input[type=range]').forEach((input) => {
     const output = input.parentNode.querySelector('output');
     const update = () => { output.textContent = input.value + input.dataset.unit; };
@@ -211,6 +224,22 @@
     e.target.value = ''; // shu faylni yana tanlash mumkin bo'lsin
   };
 
+  $('track-file').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 4 * 1024 * 1024) throw new Error('4 MB dan katta');
+      // Telefonlarga yubormasdan oldin ochilishini tekshiramiz
+      const audio = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await file.arrayBuffer());
+      const res = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
+      if (!res.ok) throw new Error((await res.json()).error);
+      toast(`Musiqa yuklandi (${Math.round(audio.duration)} s). Telefonlar olib bo'lishi uchun 15 soniya kuting.`);
+    } catch (err) {
+      toast(`Musiqa yuklanmadi: ${err.name === 'EncodingError' ? 'format tushunarsiz, MP3 bering' : err.message}`);
+    }
+    e.target.value = '';
+  };
+
   /* ---------- Ssenariy ---------- */
 
   let cues = [], next = 0, live = -1;
@@ -220,10 +249,11 @@
     const data = JSON.parse(json);
     if (!data || !Array.isArray(data.cues)) throw new Error('Bu ssenariy fayli emas');
     return data.cues.map((c) => {
-      if (!c || (!c.effect && !c.torch)) throw new Error('Bo\'sh qadam bor');
+      if (!c || (!c.effect && !c.torch && !c.sound)) throw new Error('Bo\'sh qadam bor');
       if (c.torch && !TORCH[c.torch.mode]) throw new Error('Fonar rejimi noto\'g\'ri');
+      if (c.sound && !SOUND[c.sound.mode]) throw new Error('Ovoz turi noto\'g\'ri');
       if (c.effect) describe(c.effect);
-      return { name: String(c.name || ''), effect: c.effect || null, torch: c.torch || null };
+      return { name: String(c.name || ''), effect: c.effect || null, torch: c.torch || null, sound: c.sound || null };
     });
   }
 
@@ -234,15 +264,15 @@
     drawCues();
   }
 
-  function addCue(effect) {
-    cues.push({ name: describe(effect), effect, torch: null });
+  function addCue({ effect, sound }) {
+    cues.push({ name: describe(effect), effect, torch: null, sound });
     cuesChanged();
     $('cues').lastElementChild.scrollIntoView({ block: 'nearest' });
   }
 
   function fire(i) {
-    const { effect, torch } = cues[i];
-    if (!send({ effect, torch })) return;
+    const { effect, torch, sound } = cues[i];
+    if (!send({ effect, torch, sound })) return;
     live = i;
     next = i + 1;
     drawCues();
@@ -296,20 +326,32 @@
       new Option('Fonar: o\'zgarmaydi', ''), new Option('Fonar: yoqish', 'on'),
       new Option('Fonar: o\'chirish', 'off'), new Option('Fonar: miltillash', 'blink'));
     torch.value = cue.torch ? cue.torch.mode : '';
-    if (!cue.effect) torch.options[0].disabled = true; // faqat fonardan iborat qadam
     torch.onchange = () => {
       cue.torch = torch.value ? { mode: torch.value, hz: +$('torch-hz').value } : null;
       cuesChanged();
     };
 
-    const about = cue.effect ? describe(cue.effect) : 'Faqat fonar';
+    const sound = el('select', { ariaLabel: 'Ovoz' }, new Option('Ovoz: o\'zgarmaydi', ''),
+      ...Object.keys(SOUND).map((mode) => new Option(`Ovoz: ${SOUND[mode]}`, mode)));
+    sound.value = cue.sound ? cue.sound.mode : '';
+    sound.onchange = () => {
+      cue.sound = sound.value ? soundOf(sound.value) : null;
+      cuesChanged();
+    };
+    // Effektsiz qadam butunlay bo'sh qolmasin
+    if (!cue.effect) {
+      torch.options[0].disabled = !cue.sound;
+      sound.options[0].disabled = !cue.torch;
+    }
+
+    const about = cue.effect ? describe(cue.effect) : 'Effekt o\'zgarmaydi';
     return el('li', { className: `cue${i === next ? ' next' : ''}${i === live ? ' live' : ''}` },
       el('div', { className: 'row' }, dot, name, button('▶', 'Ishga tushirish', () => fire(i))),
-      el('div', { className: 'muted', textContent: about, title: about }),
-      el('div', { className: 'row' }, torch, el('span', { className: 'grow' }),
+      el('div', { className: 'row' }, el('div', { className: 'muted', textContent: about, title: about }),
         button('↑', 'Yuqoriga', () => move(i, -1), i === 0),
         button('↓', 'Pastga', () => move(i, 1), i === cues.length - 1),
-        button('✕', 'O\'chirib tashlash', () => move(i, 0))));
+        button('✕', 'O\'chirib tashlash', () => move(i, 0))),
+      el('div', { className: 'row' }, torch, sound));
   }
 
   $('cue-save').onclick = () => {
@@ -369,7 +411,7 @@
       if (digit.textContent !== text) digit.textContent = text;
     });
     const torch = timeline.at('torch', now);
-    const text = `Hozir: ${describe(effect)}. Fonar: ${TORCH[torch.mode]}.`;
+    const text = `Hozir: ${describe(effect)}. Fonar: ${TORCH[torch.mode]}. Ovoz: ${SOUND[timeline.at('sound', now).mode]}.`;
     if ($('now').textContent !== text) $('now').textContent = text;
   }
 

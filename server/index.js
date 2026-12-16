@@ -26,6 +26,7 @@ const auth = createAuth(config.adminPassword);
 const show = new Show(config);
 let uploadedLogo = null; // { type, data } - faqat xotirada
 let logoUrl = config.logo || '';
+let track = null; // { url, data } - musiqa, faqat xotirada
 
 /* ---------- HTTP ---------- */
 
@@ -81,6 +82,20 @@ app.post('/api/logo', auth.requireAdmin, express.raw({ type: () => true, limit: 
   res.json({ logoUrl, bytes: req.body.length });
 });
 
+app.post('/api/track', auth.requireAdmin, express.raw({ type: () => true, limit: '4mb' }), (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Fayl bo\'sh' });
+  track = { url: `/track?v=${Date.now()}`, data: req.body };
+  io.to('show').emit('track', track.url);
+  adminIo.emit('track', track.url);
+  res.json({ ok: true });
+});
+
+app.get('/track', (req, res) => {
+  if (!track) return res.sendStatus(404);
+  res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+  res.send(track.data);
+});
+
 app.get('/logo', (req, res) => {
   if (!uploadedLogo) return res.sendStatus(404);
   res.set({ 'Content-Type': uploadedLogo.type, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
@@ -124,7 +139,7 @@ io.on('connection', (socket) => {
     clientId = show.join(socket.id, data);
     socket.join('show');
     statsChanged();
-    reply({ state: show.state, logoUrl });
+    reply({ state: show.state, logoUrl, trackUrl: track?.url });
   });
 
   // Fonar holati ruxsat oynasidan keyin, kechroq ma'lum bo'ladi
@@ -153,7 +168,7 @@ adminIo.use((socket, next) =>
 
 adminIo.on('connection', (socket) => {
   answerTime(socket);
-  socket.emit('init', { state: show.state, stats: show.stats(), logoUrl });
+  socket.emit('init', { state: show.state, stats: show.stats(), logoUrl, trackUrl: track?.url });
 
   socket.on('run', (command, reply) => {
     const answer = typeof reply === 'function' ? reply : () => {};

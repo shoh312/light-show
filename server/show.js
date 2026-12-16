@@ -1,6 +1,6 @@
 'use strict';
 // Shou holati: hozir qaysi effekt va fonar rejimi ketyapti, kimlar ulangan.
-const { normalizeEffect, normalizeTorch, CommandError } = require('./commands');
+const { normalizeEffect, normalizeTorch, normalizeSound, CommandError } = require('./commands');
 
 /**
  * Server vaqti (ms). Monoton: kompyuter soati NTP orqali to'g'rilansa ham sakramaydi.
@@ -18,11 +18,15 @@ class Show {
 
   /** Buyruqni leadMs dan keyin bajariladigan qilib rejalashtiradi, yangi holatni qaytaradi. */
   run(command) {
-    const { effect, torch } = command || {};
-    if (!effect && !torch) throw new CommandError('Bo\'sh buyruq');
-    // Avval ikkalasini tekshiramiz: yarmi noto'g'ri buyruq holatni o'zgartirmasin
+    const { effect, torch, sound } = command || {};
+    if (!effect && !torch && !sound) throw new CommandError('Bo\'sh buyruq');
+    // Avval hammasini tekshiramiz: yarmi noto'g'ri buyruq holatni o'zgartirmasin
     const nextEffect = effect && normalizeEffect(effect, this.zones);
     const nextTorch = torch && normalizeTorch(torch);
+
+    let nextSound = sound && normalizeSound(sound);
+    // Sanoq boshqa effekt bilan to'xtatilsa, uning signallari ham to'xtaydi
+    if (nextEffect && !nextSound && this.state.sound.mode === 'countdown') nextSound = { mode: 'off' };
 
     const sentAt = now();
     const stamp = { id: ++this.lastId, at: sentAt + this.leadMs };
@@ -31,6 +35,7 @@ class Show {
       stop: false,
       effect: nextEffect ? { ...nextEffect, ...stamp } : this.state.effect,
       torch: nextTorch ? { ...nextTorch, ...stamp } : this.state.torch,
+      sound: nextSound ? { ...nextSound, ...stamp } : this.state.sound,
     };
     return this.state;
   }
@@ -44,6 +49,7 @@ class Show {
       stop: true,
       effect: { type: 'blackout', idle: true, ...stamp }, // idle: telefonda "Kuting..." matni ko'rinadi
       torch: { mode: 'off', ...stamp },
+      sound: { mode: 'off', ...stamp },
     };
     return this.state;
   }

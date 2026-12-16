@@ -63,6 +63,7 @@
     $('join').hidden = true;
     $('show').hidden = false;
 
+    Sound.init();
     fullscreen();
     keepAwake();
     Torch.init(function (ok) {
@@ -72,6 +73,7 @@
     });
     connect();
     requestAnimationFrame(render);
+    setInterval(playSound, 40);
   };
 
   /* ---------- Ekran: to'liq va o'chmaydigan ---------- */
@@ -81,7 +83,8 @@
     if (document.fullscreenElement || !el.requestFullscreen) return; // iPhone'da yo'q
     el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
   }
-  $('show').onclick = fullscreen; // tasodifan chiqib ketgan bo'lsa, ekranga tegish kifoya
+  // Tasodifan chiqib ketgan bo'lsa yoki ovoz to'xtagan bo'lsa, ekranga tegish kifoya
+  $('show').onclick = function () { fullscreen(); Sound.resume(); };
 
   function keepAwake() {
     if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(function () {});
@@ -103,6 +106,7 @@
       socket.emit('join', { id: clientId, zone: zone, torch: torchOk }, function (res) {
         timeline.receive(res.state, true);
         setTimeout(function () { stage.setLogo(res.logoUrl); }, Math.random() * 2000);
+        setTimeout(function () { Sound.loadTrack(res.trackUrl); }, Math.random() * 4000);
       });
     });
     socket.on('state', function (state) { timeline.receive(state); });
@@ -111,11 +115,16 @@
       setTimeout(function () { stage.setLogo(url); }, Math.random() * 3000);
     });
 
+    socket.on('track', function (url) {
+      setTimeout(function () { Sound.loadTrack(url); }, Math.random() * 5000);
+    });
+
     // Telefon soatlari sekin farqlanadi: vaqti-vaqti bilan qayta o'lchaymiz
     setInterval(function () { if (socket.connected) clock.sync(5); }, 20000 + Math.random() * 10000);
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
+      Sound.resume();
       keepAwake(); // tizim yashirin sahifaning Wake Lock'ini bekor qiladi
       resume();
     });
@@ -125,6 +134,12 @@
   function resume() {
     if (socket.connected) clock.sync(7, true); // uyqu paytida lokal soat to'xtagan bo'lishi mumkin
     else socket.connect();
+  }
+
+  function playSound() {
+    var now = clock.now();
+    // STOP'dan tashqari buyruqlar audio soatiga biroz oldindan qo'yiladi
+    if (now !== null) Sound.update(timeline.at('sound', now + Sound.AHEAD), now);
   }
 
   /* ---------- Kadr chizish ---------- */

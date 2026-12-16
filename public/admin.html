@@ -94,6 +94,7 @@
             <option value="split">Bo'linish</option>
             <option value="blackout">Qorong'ilik</option>
           </select></label>
+          <label class="inline"><input type="checkbox" id="count-sound" checked> Ovozli signal bilan</label>
           <p class="muted">Effekt sozlamalari o'z kartasidan olinadi.</p>
         </div>
       </div>
@@ -106,6 +107,21 @@
           <button type="button" data-torch="blink">Miltillash</button>
           <label class="grow">Chastota <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="1" data-unit=" Hz"></label>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Ovoz (telefonlardan)</h2>
+        <div class="row">
+          <button type="button" data-sound="beat">Zarba (BPM)</button>
+          <button type="button" data-sound="chime">Jiringlash</button>
+          <button type="button" data-sound="boom">Portlash</button>
+          <button type="button" data-sound="siren">Sirena</button>
+          <button type="button" data-sound="track" id="track-play" disabled>Musiqa</button>
+          <label class="file">Musiqa yuklash<input type="file" id="track-file" accept="audio/*"></label>
+          <span class="grow"></span>
+          <button type="button" data-sound="off">Ovozni o'chirish</button>
+        </div>
+        <p class="muted">Zarba tempi BPM kartasidan olinadi. Musiqa: 4 MB gacha, 1 daqiqagacha bo'lgani ma'qul.</p>
       </div>
     </section>
 

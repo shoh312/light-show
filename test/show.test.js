@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { frame, torchOn } = require('../public/shared/effects.js');
+const { frame, torchOn, notes } = require('../public/shared/effects.js');
 const { Timeline, ServerClock } = require('../public/shared/sync.js');
 const { normalizeEffect, normalizeTorch, CommandError } = require('../server/commands');
 const { Show } = require('../server/show');
@@ -60,6 +60,29 @@ test('uchqunda so\'ralgan ulushdagi telefonlar yonadi', () => {
   for (let s = 0; s < 5000; s++) if (frame(e, 6000, who(0, 5, s * 7919)).rgb[0] > 0) lit++;
   const expected = 0.2 * 350 / 600; // ulush x slotning yoniq qismi
   assert.ok(Math.abs(lit / 5000 - expected) < 0.03, `${lit / 5000} o'rniga ${expected}`);
+});
+
+test('ovoz notalari bo\'laklab so\'ralganda ham takrorlanmaydi va tushib qolmaydi', () => {
+  const all = (sound, end) => {
+    const list = [];
+    for (let t = -300; t < end; t += 37) list.push(...notes(sound, t, t + 37));
+    return list;
+  };
+  assert.equal(all({ mode: 'beat', bpm: 120 }, 9900).length, 20);
+  const count = all({ mode: 'countdown', from: 10 }, 30000);
+  assert.equal(count.length, 12);
+  assert.deepEqual(count.at(-1), { t: 11000, kind: 'boom' });
+  assert.equal(all({ mode: 'siren' }, 5000).length, 1);
+});
+
+test('sanoq to\'xtatilsa uning ovozi ham to\'xtaydi, zarba esa davom etadi', () => {
+  const show = new Show({ zones, leadMs: 300 });
+  const color = { type: 'color', color: '#ffffff' };
+  show.run({ effect: { type: 'countdown' }, sound: { mode: 'countdown' } });
+  assert.equal(show.run({ effect: color }).sound.mode, 'off');
+  show.run({ sound: { mode: 'beat', bpm: 120 } });
+  assert.equal(show.run({ effect: color }).sound.mode, 'beat');
+  assert.equal(show.stop().sound.mode, 'off');
 });
 
 test('noto\'g\'ri buyruqlar rad etiladi va holatni buzmaydi', () => {
