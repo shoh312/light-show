@@ -95,7 +95,7 @@ Joyda internet bo'lmasa ham HTTPS, fonar va Wake Lock ishlaydi. VPS'dagi haqiqiy
 **Internet bor joyda, oldindan** (tadbirdan 1–7 kun oldin):
 
 1. `npm install`
-2. `local.cmd cert` — sertifikatni VPS'dan oladi. SSH foydalanuvchi boshqa bo'lsa: `local.cmd cert foydalanuvchi@v.rahnamo.tj` (u `/etc/letsencrypt` ni o'qiy olishi kerak). `certs/` papkasini hech kimga bermang va git'ga qo'shmang.
+2. `local.cmd cert` — sertifikatni VPS'dan oladi. SSH foydalanuvchi boshqa bo'lsa: `local.cmd cert foydalanuvchi@v.rahnamo.tj`, port 22 bo'lmasa oxiriga portni qo'shing: `local.cmd cert root@v.rahnamo.tj 2222` (foydalanuvchi `/etc/letsencrypt` ni o'qiy olishi kerak). `certs/` papkasini hech kimga bermang va git'ga qo'shmang.
 
 **Zalda:**
 

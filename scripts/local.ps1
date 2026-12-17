@@ -1,5 +1,5 @@
 # local.cmd chaqiradi. Matnlar ASCII: Windows PowerShell 5.1 BOM'siz UTF-8 ni noto'g'ri o'qiydi.
-param([string]$Arg1 = '', [string]$Arg2 = '')
+param([string]$Arg1 = '', [string]$Arg2 = '', [int]$Port = 22)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
@@ -9,7 +9,7 @@ if ($Arg1 -eq 'cert') {
     $ssh = if ($Arg2) { $Arg2 } else { "root@$domain" }
     New-Item -ItemType Directory -Force certs | Out-Null
     Write-Host "Sertifikat olinmoqda: $ssh  (VPS paroli so'ralishi mumkin)"
-    & scp "${ssh}:/etc/letsencrypt/live/$domain/fullchain.pem" "${ssh}:/etc/letsencrypt/live/$domain/privkey.pem" certs/
+    & scp -P $Port "${ssh}:/etc/letsencrypt/live/$domain/fullchain.pem" "${ssh}:/etc/letsencrypt/live/$domain/privkey.pem" certs/
     if ($LASTEXITCODE -ne 0) { Write-Host 'XATO: sertifikat olinmadi.' -ForegroundColor Red; exit 1 }
     Write-Host 'Tayyor: certs papkasida. Uni hech kimga bermang.' -ForegroundColor Green
     exit 0
