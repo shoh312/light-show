@@ -1,6 +1,8 @@
 'use strict';
 // Kirish nuqtasi: HTTP sahifalar, API va Socket.IO ulanishlari.
+const fs = require('fs');
 const http = require('http');
+const https = require('https');
 const path = require('path');
 const express = require('express');
 const compression = require('compression');
@@ -12,7 +14,9 @@ const { Show, now } = require('./show');
 const { CommandError } = require('./commands');
 
 const app = express();
-const server = http.createServer(app);
+const server = config.tls
+  ? https.createServer({ cert: fs.readFileSync(config.tls.cert), key: fs.readFileSync(config.tls.key) }, app)
+  : http.createServer(app);
 const io = new Server(server, {
   serveClient: false,
   maxHttpBufferSize: 16 * 1024,
@@ -196,12 +200,25 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
+// HTTPS'ni dasturning o'zi berganda operator sahifalari DNS'ga bog'liq bo'lmasligi uchun
+// alohida localhost manzili ham ochiladi (faqat shu kompyuterdan ko'rinadi)
+if (config.tls) {
+  const localServer = http.createServer(app);
+  io.attach(localServer);
+  localServer.on('error', (err) => {
+    console.error(`XATO: localhost:${config.localPort} ochilmadi (${err.code})`);
+    process.exit(1);
+  });
+  localServer.listen(config.localPort, '127.0.0.1');
+}
+
 server.listen(config.port, config.host, () => {
-  const local = `http://localhost:${config.port}`;
+  const local = `http://localhost:${config.tls ? config.localPort : config.port}`;
   console.log(`\n  ${config.eventName}\n`);
   console.log(`  Katta ekran:  ${local}/screen`);
   console.log(`  Boshqaruv:    ${local}/admin`);
   if (config.passwordGenerated) console.log(`  Admin paroli: ${config.adminPassword}  (vaqtinchalik; .env da ADMIN_PASSWORD ni belgilang)`);
+  else if (config.tls) console.log(`  Admin paroli: ${config.adminPassword}  (.env faylida)`);
   if (config.publicUrl) console.log(`  Ishtirokchi:  ${config.publicUrl}`);
   else {
     console.log('  Ishtirokchi (telefon uchun):');

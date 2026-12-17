@@ -88,6 +88,26 @@ cloudflared tunnel run --url http://localhost:3000 light-show
 
 `publicUrl` ga `https://show.example.uz` yozing. `cloudflared tunnel --url ...` beradigan vaqtinchalik `trycloudflare.com` manzili faqat sinov uchun: u bir vaqtda 200 tadan ortiq so'rovni o'tkazmaydi, 300 telefonga yetmaydi.
 
+### d) Internetsiz zal: lokal HTTPS + lokal DNS (Windows)
+
+Joyda internet bo'lmasa ham HTTPS, fonar va Wake Lock ishlaydi. VPS'dagi haqiqiy sertifikat shu kompyuterga ko'chiriladi, kompyuterdagi kichik DNS server esa `v.rahnamo.tj` ni kompyuterning o'ziga yo'naltiradi.
+
+**Internet bor joyda, oldindan** (tadbirdan 1–7 kun oldin):
+
+1. `npm install`
+2. `local.cmd cert` — sertifikatni VPS'dan oladi. SSH foydalanuvchi boshqa bo'lsa: `local.cmd cert foydalanuvchi@v.rahnamo.tj` (u `/etc/letsencrypt` ni o'qiy olishi kerak). `certs/` papkasini hech kimga bermang va git'ga qo'shmang.
+
+**Zalda:**
+
+1. Kompyuterni routerga kabel bilan ulang, routerda unga doimiy IP bering.
+2. `local.cmd` ni ikki marta bosing. Birinchi safar firewall uchun administrator ruxsati so'raladi. IP noto'g'ri tanlansa: `local.cmd 192.168.1.10`.
+3. Router sozlamasida **DHCP > DNS server** ga konsolda chiqqan IP'ni yozing, ikkinchi DNS bo'sh qolsin. Keyin telefonlarni Wi-Fi'ga qayta ulang.
+4. Kompyuterda `http://localhost:3000/admin` va `http://localhost:3000/screen` ni oching. Admin paroli konsolda chiqadi.
+
+DNS o'zgarishini faqat tadbir routerida qiling: bu tarmoqda boshqa saytlar ochilmaydi. Uyda sinash uchun routerga tegmay, bitta telefonning Wi-Fi sozlamasida DNS'ni qo'lda kompyuter IP'siga o'zgartiring.
+
+Ishtirokchilarga ayting: **mobil internetni o'chirsin** (aks holda telefon VPS'dagi saytga tushib, buyruqlarni olmaydi), "Wi-Fi'da internet yo'q" desa, ulanib qolsin, Android'da "Shaxsiy DNS" qo'lda yozilgan bo'lsa, o'chirsin.
+
 ## Boshqaruv
 
 | Klavish | Amal |
@@ -169,6 +189,7 @@ public/index.html, app.js, torch.js, sound.js   Ishtirokchi
 public/screen.*            Katta ekran
 public/admin.*             Boshqaruv paneli
 scripts/loadtest.js        Yuklama testi
+scripts/local.js           Internetsiz zal: HTTPS + DNS (local.cmd, local.ps1, local-dns.js)
 test/                      Mantiq testlari
 ```
 

@@ -22,6 +22,9 @@ config.port = Number(process.env.PORT || config.port || 3000);
 // TZ talabi: buyruqdan bajarilguncha 500 ms dan oshmasin, shuning uchun 450 gacha
 config.leadMs = Math.min(450, Math.max(50, Number(config.leadMs) || 300));
 config.host = process.env.HOST || undefined; // VPS'da 127.0.0.1: faqat nginx orqali kiriladi
+// Internetsiz zal rejimi (scripts/local.js): HTTPS ni dasturning o'zi beradi
+config.tls = process.env.TLS_CERT ? { cert: process.env.TLS_CERT, key: process.env.TLS_KEY } : null;
+config.localPort = 3000; // shu rejimda operator kompyuteri uchun qo'shimcha http://localhost
 config.publicUrl = (process.env.PUBLIC_URL || config.publicUrl || '').trim().replace(/\/+$/, '');
 
 config.passwordGenerated = !process.env.ADMIN_PASSWORD;
