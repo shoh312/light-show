@@ -1,13 +1,25 @@
 /*
  * Ovoz: hamma telefon umumiy server vaqti bo'yicha bir paytda chaladi.
- * Signallar Web Audio'da sintez qilinadi (fayl yuklanmaydi), musiqa esa admin'dan keladi.
+ *
+ * Qisqa signallar Web Audio'da sintez qilinadi (fayl yuklanmaydi). Musiqa esa oddiy
+ * <audio> elementida chalinadi: brauzer uni sahifa yashirilganda yoki ekran
+ * qulflanganda ham to'xtatmaydi. Sinxronlik har yarim soniyada tekshirilib, tezlikni
+ * biroz o'zgartirish orqali tuzatib boriladi.
  */
 (function () {
   'use strict';
 
   var AHEAD = 200; // ms: notalar audio soatiga shuncha oldindan qo'yiladi
+  // 1 ta namunali jim WAV: iPhone keyinroq buyruq bilan chalishiga ruxsat berishi uchun
+  var SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+
   var ctx = null, noise = null, out = null, item = null, cursor = 0;
-  var track = null, trackUrl = null, trackStarted = false;
+
+  // Musiqa
+  var media = null, mediaUrl = null, mediaReady = false;
+  var playing = null;   // chalinayotgan musiqa buyrug'i
+  var stopAt = null;    // uni to'xtatish payti (server vaqti)
+  var lastFix = 0, blocked = false;
 
   /* ---------- Sintez ---------- */
 
@@ -55,22 +67,69 @@
     }
   };
 
-  /* ---------- Vaqt ---------- */
-
   // Server vaqtini audio soatiga o'tkazadi. Karnay kechikishi telefonlarda har xil, uni ayiramiz.
   function audioTime(at, now) {
     var latency = ctx.outputLatency || ctx.baseLatency || 0;
     return Math.max(ctx.currentTime, ctx.currentTime + (at - now) / 1000 - latency);
   }
 
-  function switchTo(next, now) {
-    if (out) out.gain.setValueAtTime(0, audioTime(next.at, now)); // oldingi ovoz shu paytda uziladi
-    out = ctx.createGain();
-    out.connect(ctx.destination);
-    item = next;
-    cursor = 0;
-    trackStarted = false;
+  function synth(now) {
+    if (!ctx || ctx.state !== 'running' || item.mode === 'track') return;
+    var elapsed = now - item.at, until = elapsed + AHEAD;
+    Effects.notes(item, Math.max(cursor, elapsed - 30), until).forEach(function (n) {
+      play[n.kind](audioTime(item.at + n.t, now));
+    });
+    cursor = Math.max(cursor, until);
   }
+
+  /* ---------- Musiqa ---------- */
+
+  function tryPlay() {
+    var p = media.play();
+    if (p && p.catch) p.catch(function () { blocked = true; }); // teginish kerak bo'ladi
+  }
+
+  function music(now) {
+    if (!media) return;
+
+    if (playing && stopAt !== null && now >= stopAt) {
+      media.pause();
+      playing = null;
+      stopAt = null;
+    }
+
+    if (!playing && item.mode === 'track' && !item.done && mediaReady && now >= item.at - 30) {
+      var start = (now - item.at) / 1000;
+      if (media.duration && start >= media.duration) { item.done = true; return; }
+      playing = item;
+      media.currentTime = Math.max(0, start);
+      media.playbackRate = 1;
+      tryPlay();
+      lastFix = now;
+      return;
+    }
+
+    // Har bir telefon o'z tezligida biroz ilgarilab yoki orqada qolib ketadi: tuzatamiz
+    if (!playing || now - lastFix < 500) return;
+    lastFix = now;
+    var expected = (now - playing.at) / 1000;
+    if (media.duration && expected >= media.duration) {
+      media.pause();
+      playing.done = true;
+      playing = null;
+      return;
+    }
+    if (media.paused) { // tizim to'xtatib qo'ygan (qo'ng'iroq va h.k.)
+      media.currentTime = expected;
+      tryPlay();
+      return;
+    }
+    var diff = media.currentTime - expected;
+    if (Math.abs(diff) > 0.5) media.currentTime = expected + 0.05; // sakrashning o'zi ham vaqt oladi
+    else media.playbackRate = Math.abs(diff) < 0.03 ? 1 : 1 - Math.max(-0.05, Math.min(0.05, diff));
+  }
+
+  /* ---------- Tashqi interfeys ---------- */
 
   window.Sound = {
     AHEAD: AHEAD,
@@ -84,49 +143,66 @@
         noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
         var data = noise.getChannelData(0);
         for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-        this.resume();
       } catch (e) { ctx = null; }
+
+      media = new Audio();
+      media.setAttribute('playsinline', '');
+      media.preload = 'auto';
+      media.src = SILENT;
+      var p = media.play();
+      if (p && p.then) p.then(function () { media.pause(); }, function () {});
+      if ('mediaSession' in navigator && window.MediaMetadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artist: 'Yorug\'lik shousi' });
+      }
+      this.resume();
     },
 
-    /** Qo'ng'iroq yoki ekran qulfidan keyin tizim ovozni to'xtatib qo'yadi. */
+    /** Qo'ng'iroq yoki ekran qulfidan keyin; teginishda chaqirilsa, bloklangan ovoz ham ochiladi. */
     resume: function () {
       if (ctx && ctx.state !== 'running') ctx.resume().catch(function () {});
-    },
-
-    /** Musiqani oldindan yuklab, ochib qo'yadi. */
-    loadTrack: function (url) {
-      if (!ctx || !url || url === trackUrl) return;
-      trackUrl = url;
-      fetch(url)
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); })
-        .then(function (b) { if (url === trackUrl) track = b; })
-        .catch(function () { if (url === trackUrl) trackUrl = null; });
-    },
-
-    /** Tez-tez chaqiriladi. `next` - AHEAD ms keyin amalda bo'ladigan buyruq. */
-    update: function (next, now) {
-      if (!ctx || !next) return;
-      if (!item || item.id !== next.id) switchTo(next, now);
-      if (ctx.state !== 'running') return;
-
-      var elapsed = now - item.at;
-      if (item.mode === 'track') {
-        // Kechikkan telefon musiqaning kerakli joyidan qo'shiladi
-        var skip = Math.max(0, elapsed) / 1000;
-        if (trackStarted || !track || skip >= track.duration) return;
-        trackStarted = true;
-        var s = ctx.createBufferSource();
-        s.buffer = track;
-        s.connect(out);
-        s.start(audioTime(Math.max(item.at, now), now), skip);
-        return;
+      if (blocked && playing) {
+        blocked = false;
+        tryPlay();
       }
-      var until = elapsed + AHEAD;
-      Effects.notes(item, Math.max(cursor, elapsed - 30), until).forEach(function (n) {
-        play[n.kind](audioTime(item.at + n.t, now));
-      });
-      cursor = Math.max(cursor, until);
+    },
+
+    /** Foydalanuvchi ekranga tegishi kerakmi (brauzer ovozni bloklagan). */
+    needsTap: function () {
+      return blocked || !!(ctx && ctx.state !== 'running' && ctx.state !== 'closed');
+    },
+
+    /** Musiqani butunligicha oldindan yuklab qo'yadi: shou paytida tarmoqqa bog'liq bo'lmasin. */
+    loadTrack: function (url) {
+      if (!media || !url || url === mediaUrl) return;
+      mediaUrl = url;
+      fetch(url)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (blob) {
+          if (url !== mediaUrl) return;
+          if (playing) { media.pause(); playing = null; }
+          mediaReady = false;
+          media.onloadedmetadata = function () { mediaReady = true; };
+          media.src = URL.createObjectURL(blob);
+          media.load();
+        })
+        .catch(function () { if (url === mediaUrl) mediaUrl = null; });
+    },
+
+    /** Tez-tez va har yangi buyruqda chaqiriladi. `next` - AHEAD ms keyin amalda bo'ladigan buyruq. */
+    update: function (next, now) {
+      if (!next) return;
+      if (!item || item.id !== next.id) {
+        if (out) out.gain.setValueAtTime(0, audioTime(next.at, now)); // oldingi signal shu paytda uziladi
+        if (ctx) {
+          out = ctx.createGain();
+          out.connect(ctx.destination);
+        }
+        if (playing) stopAt = next.at;
+        item = next;
+        cursor = 0;
+      }
+      music(now);
+      synth(now);
     }
   };
 })();

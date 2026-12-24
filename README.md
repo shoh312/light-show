@@ -119,6 +119,7 @@ Ishtirokchilarga ayting: **mobil internetni o'chirsin** (aks holda telefon VPS'd
 - **Asosiy rang** puls, strobe, BPM, to'lqin va uchqunga ham ta'sir qiladi. Tayyor rang tugmasi rangni darhol yoqadi.
 - **Ekranlarni o'chirish** faqat ekranni qoraytiradi, fonar alohida boshqariladi. **STOP** hammasini o'chiradi.
 - **Ovoz** ham alohida boshqariladi: zarba (BPM), jiringlash, portlash, sirena, sanoq signali yoki yuklangan musiqa (4 MB gacha). Telefonlar karnayi har xil kechikadi va ovoz zal bo'ylab sekin tarqaladi, shuning uchun qisqa signallar yaxshi eshitiladi, musiqada esa aks-sado bo'ladi. Asosiy musiqani zal karnaylaridan bering. Yuklangan musiqa server qayta ishga tushsa yo'qoladi.
+- **Odam brauzerdan chiqsa:** telefon yashirilgan sahifaning ekranini va fonarini o'chiradi, buni hech bir sayt chetlab o'ta olmaydi. Yuklangan musiqa esa fonda ham, ekran qulflanganda ham davom etadi (qisqa signallar to'xtaydi). Qaytganda hammasi o'zi tiklanadi, kerak bo'lsa ekranda "teging" degan yozuv chiqadi. Odamlarga brauzerni yopmaslikni ayting.
 - **Ssenariy**: effektni sozlab "+ Ssenariy" ni bosing. Har bir qadamga fonar va ovoz buyrug'ini qo'shish mumkin. Ro'yxat shu brauzerda saqlanadi, "Saqlash" uni JSON fayl qilib beradi. Namuna: `examples/ssenariy.json`.
 - Ssenariy oxirida `Space` avval boshiga qaytaradi, keyingi bosishda qaytadan boshlanadi.
 - Panel tepasidagi katakchalar har bir zona hozir nima ko'rsatayotganini jonli ko'rsatadi.

@@ -50,6 +50,8 @@
       .catch(function () { setTimeout(loadConfig, 1500); });
   }
   loadConfig();
+  // Brauzer sahifani qayta yuklagan bo'lsa (odam boshqa ilovaga o'tib qaytganda bo'ladi)
+  if (load('sessionStorage', 'joined')) $('go').textContent = 'Davom etish';
   $('lock').hidden = 'wakeLock' in navigator;
 
   $('go').onclick = function () {
@@ -60,6 +62,7 @@
     }
     zone = picked.value;
     save('localStorage', 'zone', zone);
+    save('sessionStorage', 'joined', '1');
     $('join').hidden = true;
     $('show').hidden = false;
 
@@ -105,11 +108,16 @@
       clock.sync(9, true);
       socket.emit('join', { id: clientId, zone: zone, torch: torchOk }, function (res) {
         timeline.receive(res.state, true);
+        playSound();
         setTimeout(function () { stage.setLogo(res.logoUrl); }, Math.random() * 2000);
         setTimeout(function () { Sound.loadTrack(res.trackUrl); }, Math.random() * 4000);
       });
     });
-    socket.on('state', function (state) { timeline.receive(state); });
+    socket.on('state', function (state) {
+      timeline.receive(state);
+      // Fonda taymerlar sekinlashadi, xabar esa keladi: STOP musiqani shu zahoti to'xtatsin
+      playSound();
+    });
     // Rasm 300 telefonga bir lahzada yuklanmasin
     socket.on('logo', function (url) {
       setTimeout(function () { stage.setLogo(url); }, Math.random() * 3000);
@@ -159,6 +167,7 @@
       var torch = timeline.at('torch', now);
       Torch.set(Effects.torchOn(torch, now - torch.at));
       if (socket.connected && effect.idle) status = 'Ulandingiz ✓ Kuting...';
+      if (Sound.needsTap()) status = 'Ovoz uchun ekranga bir marta teging';
     } else {
       status = 'Ulanmoqda...';
     }
