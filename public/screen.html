@@ -10,8 +10,14 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #lobby{height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:4vmin 5vw}
-#qr{flex:none;width:min(78vh,44vw);aspect-ratio:1;background:#fff;border-radius:2vmin;overflow:hidden}
-#qr svg{display:block;width:100%;height:100%}
+.qrs{flex:none;display:flex;gap:3vw}
+figure{margin:0;text-align:center}
+figcaption{margin-top:2vh;font-size:min(2.2vw,4vh);line-height:1.3}
+figcaption b{color:#ffc53d}
+.qr{width:min(78vh,44vw);aspect-ratio:1;background:#fff;border-radius:2vmin;overflow:hidden}
+.two .qr{width:min(58vh,28vw)}
+.two .info{flex-basis:30vw}
+.qr svg{display:block;width:100%;height:100%}
 .info{min-width:0;flex:0 1 44vw}
 h1{margin:0 0 3vh;font-size:min(5vw,9vh);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 #url{font-size:min(2.2vw,4vh);color:#ffc53d;overflow-wrap:anywhere}
@@ -21,14 +27,23 @@ h1{margin:0 0 3vh;font-size:min(5vw,9vh);line-height:1.05;letter-spacing:-.02em;
 #count.up{animation:up .5s ease-out}
 @keyframes up{30%{color:#ffc53d;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#count.up{animation:none}}
-@media (max-aspect-ratio:1/1){#lobby{flex-direction:column}#qr{width:min(50vh,80vw)}.info{flex:none;width:100%;text-align:center}}
+@media (max-aspect-ratio:1/1){#lobby{flex-direction:column}#lobby .qr{width:min(40vh,40vw)}.info{flex:none;width:100%;text-align:center}}
 #stage{position:fixed;inset:0;overflow:hidden;cursor:none}
 #offline{position:fixed;z-index:2;right:2vw;bottom:2vh;color:#ff9c8a;font-size:2vh}
 </style>
 </head>
 <body>
 <main id="lobby">
-  <div id="qr"></div>
+  <div class="qrs">
+    <figure id="wifi-box" hidden>
+      <div class="qr" id="wifi"></div>
+      <figcaption>1. Wi-Fi'ga ulaning<br><b id="ssid"></b><br><span id="pass"></span></figcaption>
+    </figure>
+    <figure>
+      <div class="qr" id="qr"></div>
+      <figcaption id="site-cap" hidden>2. Saytni oching</figcaption>
+    </figure>
+  </div>
   <div class="info">
     <h1 id="event"></h1>
     <div id="url"></div>

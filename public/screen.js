@@ -16,6 +16,15 @@
       $('event').textContent = config.eventName;
       $('url').textContent = qr.url.replace(/^https?:\/\//, '');
       $('qr').innerHTML = qr.svg; // o'z serverimiz yasagan SVG
+      var two = !!qr.wifi;
+      $('lobby').classList.toggle('two', two);
+      $('wifi-box').hidden = $('site-cap').hidden = !two;
+      if (two) {
+        $('wifi').innerHTML = qr.wifi.svg;
+        $('ssid').textContent = qr.wifi.ssid;
+        $('pass').textContent = qr.wifi.password ? 'Parol: ' + qr.wifi.password : '';
+        document.querySelector('.steps').textContent = 'Avval 1-QR bilan Wi-Fi\'ga ulaning, mobil internetni o\'chiring. Keyin 2-QR bilan saytni ochib, "Qo\'shilish" tugmasini bosing.';
+      }
     } catch (e) { setTimeout(loadInfo, 2000); }
   }
 

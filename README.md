@@ -32,6 +32,8 @@ Konsolda manzillar chiqadi. Doimiy parol uchun `.env.example` dan nusxa olib, no
 | `zones` | Zal sektorlari, **sahnadan orqaga qarab** tartibda |
 | `presetColors` | Tayyor ranglar, 1–9 klavishlari shu tartibda |
 
+**Wi-Fi QR kodi:** `.env` ga `WIFI_SSID=...` va `WIFI_PASSWORD=...` yozilsa, katta ekranda ikkita QR chiqadi: avval Wi-Fi'ga ulanish, keyin saytni ochish. Parol git'ga tushmasligi uchun u `config.json` da emas, `.env` da turadi.
+
 O'zgartirgandan keyin serverni qayta ishga tushiring. Admin paneldan yuklangan rasm faqat xotirada turadi va server qayta ishga tushsa yo'qoladi. Doimiy logotipni `config.json` da ko'rsating.
 
 ## Qaysi rejim?

@@ -27,6 +27,9 @@ config.tls = process.env.TLS_CERT ? { cert: process.env.TLS_CERT, key: process.e
 config.localPort = 3000; // shu rejimda operator kompyuteri uchun qo'shimcha http://localhost
 config.publicUrl = (process.env.PUBLIC_URL || config.publicUrl || '').trim().replace(/\/+$/, '');
 
+// Katta ekrandagi Wi-Fi QR kodi uchun (.env da, git'ga tushmaydi)
+config.wifi = process.env.WIFI_SSID ? { ssid: process.env.WIFI_SSID, password: process.env.WIFI_PASSWORD || '' } : null;
+
 config.passwordGenerated = !process.env.ADMIN_PASSWORD;
 config.adminPassword = process.env.ADMIN_PASSWORD || crypto.randomBytes(6).toString('hex');
 

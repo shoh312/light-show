@@ -62,8 +62,16 @@ function joinUrl(req) {
 
 app.get('/api/qr', async (req, res) => {
   const url = joinUrl(req);
-  const svg = await QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
-  res.set('Cache-Control', 'no-store').json({ url, svg });
+  const qr = (text) => QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
+  let wifi = null;
+  if (config.wifi) {
+    // Telefon kameralari tushunadigan standart: WIFI:T:WPA;S:nom;P:parol;;
+    const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
+    const { ssid, password } = config.wifi;
+    const text = password ? `WIFI:T:WPA;S:${esc(ssid)};P:${esc(password)};;` : `WIFI:T:nopass;S:${esc(ssid)};;`;
+    wifi = { ssid, password, svg: await qr(text) };
+  }
+  res.set('Cache-Control', 'no-store').json({ url, svg: await qr(url), wifi });
 });
 
 app.post('/api/login', express.json({ limit: '1kb' }), auth.login);
