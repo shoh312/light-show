@@ -51,13 +51,13 @@
   }
   loadConfig();
   // Brauzer sahifani qayta yuklagan bo'lsa (odam boshqa ilovaga o'tib qaytganda bo'ladi)
-  if (load('sessionStorage', 'joined')) $('go').textContent = 'Davom etish';
+  if (load('sessionStorage', 'joined')) $('go').textContent = 'Продолжить';
   $('lock').hidden = 'wakeLock' in navigator;
 
   $('go').onclick = function () {
     var picked = document.querySelector('#zones input:checked');
     if (!picked) {
-      $('hint').textContent = config ? 'Avval sektoringizni tanlang' : 'Sahifa yuklanmoqda, biroz kuting';
+      $('hint').textContent = config ? 'Сначала выберите свой сектор' : 'Страница загружается, подождите';
       return;
     }
     zone = picked.value;
@@ -157,7 +157,7 @@
     requestAnimationFrame(render);
     var now = clock.now();
     var effect = now === null ? null : timeline.at('effect', now);
-    var status = socket.connected ? '' : 'Qayta ulanmoqda...';
+    var status = socket.connected ? '' : 'Переподключение...';
 
     if (effect) {
       if (zoneIndex < 0) zoneIndex = config.zones.findIndex(function (z) { return z.id === zone; });
@@ -166,10 +166,10 @@
       }));
       var torch = timeline.at('torch', now);
       Torch.set(Effects.torchOn(torch, now - torch.at));
-      if (socket.connected && effect.idle) status = 'Ulandingiz ✓ Kuting...';
-      if (Sound.needsTap()) status = 'Ovoz uchun ekranga bir marta teging';
+      if (socket.connected && effect.idle) status = 'Вы подключены ✓ Ждите...';
+      if (Sound.needsTap()) status = 'Коснитесь экрана, чтобы включить звук';
     } else {
-      status = 'Ulanmoqda...';
+      status = 'Подключение...';
     }
     if ($('status').textContent !== status) $('status').textContent = status;
   }

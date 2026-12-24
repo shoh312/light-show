@@ -19,7 +19,7 @@ class Show {
   /** Buyruqni leadMs dan keyin bajariladigan qilib rejalashtiradi, yangi holatni qaytaradi. */
   run(command) {
     const { effect, torch, sound } = command || {};
-    if (!effect && !torch && !sound) throw new CommandError('Bo\'sh buyruq');
+    if (!effect && !torch && !sound) throw new CommandError('Пустая команда');
     // Avval hammasini tekshiramiz: yarmi noto'g'ri buyruq holatni o'zgartirmasin
     const nextEffect = effect && normalizeEffect(effect, this.zones);
     const nextTorch = torch && normalizeTorch(torch);

@@ -42,7 +42,7 @@
       $('password').blur();
       socket.connect();
     } catch (err) {
-      $('login-error').textContent = err instanceof TypeError ? 'Server bilan aloqa yo\'q' : err.message;
+      $('login-error').textContent = err instanceof TypeError ? 'Нет связи с сервером' : err.message;
     }
   };
 
@@ -72,7 +72,7 @@
   setInterval(() => { if (socket.connected) clock.sync(5); }, 20000);
 
   function setLink(ok) {
-    $('link').textContent = ok ? 'Aloqa bor' : 'Server bilan aloqa yo\'q';
+    $('link').textContent = ok ? 'Связь есть' : 'Нет связи с сервером';
     $('link').className = ok ? 'ok' : 'bad';
   }
 
@@ -93,9 +93,9 @@
 
   function send(command) {
     // Uzilgan paytda socket.io buyruqni yig'ib, keyin kutilmaganda yuborib yuborardi
-    if (!socket.connected) { toast('Server bilan aloqa yo\'q, buyruq yuborilmadi'); return false; }
+    if (!socket.connected) { toast('Нет связи с сервером, команда не отправлена'); return false; }
     socket.timeout(2000).emit('run', command, (err, res) => {
-      if (err) toast('Server javob bermadi');
+      if (err) toast('Сервер не ответил');
       else if (!res.ok) toast(res.error);
     });
     return true;
@@ -104,7 +104,7 @@
   function stop() {
     // STOP'ni esa ataylab navbatga qo'yamiz: aloqa tiklangan zahoti yetib boradi
     socket.emit('stop');
-    if (!socket.connected) toast('Aloqa yo\'q: STOP ulanish tiklanishi bilan yuboriladi');
+    if (!socket.connected) toast('Нет связи: STOP отправится, как только связь восстановится');
   }
   $('stop').onclick = stop;
 
@@ -138,27 +138,27 @@
   /** Effektning odam o'qiydigan nomi. Noma'lum effektda xato tashlaydi. */
   function describe(e) {
     switch (e.type) {
-      case 'color': return 'Rang';
-      case 'blackout': return 'Qorong\'ilik';
-      case 'pulse': return `Puls, ${e.periodMs / 1000} s`;
-      case 'strobe': return `Strobe, ${e.hz} Hz`;
+      case 'color': return 'Цвет';
+      case 'blackout': return 'Темнота';
+      case 'pulse': return `Пульс, ${e.periodMs / 1000} с`;
+      case 'strobe': return `Стробоскоп, ${e.hz} Гц`;
       case 'bpm': return `${e.bpm} BPM`;
-      case 'sparkle': return `Uchqun, ${Math.round(e.density * 100)}%`;
-      case 'wave': return `To'lqin ${e.direction === 'backward' ? 'orqadan oldinga' : 'oldindan orqaga'}, ${e.stepMs} ms`;
-      case 'split': return 'Bo\'linish';
-      case 'logo': return [e.flash && 'oq chaqnash', e.image && 'logotip', e.text && `"${e.text}"`].filter(Boolean).join(' + ');
-      case 'countdown': return `Sanoq ${e.from} → 0, keyin: ${describe(e.then)}`;
-      default: throw new Error('Noma\'lum effekt');
+      case 'sparkle': return `Искры, ${Math.round(e.density * 100)}%`;
+      case 'wave': return `Волна ${e.direction === 'backward' ? 'сзади вперёд' : 'спереди назад'}, ${e.stepMs} мс`;
+      case 'split': return 'Разделение';
+      case 'logo': return [e.flash && 'белая вспышка', e.image && 'логотип', e.text && `"${e.text}"`].filter(Boolean).join(' + ');
+      case 'countdown': return `Отсчёт ${e.from} → 0, затем: ${describe(e.then)}`;
+      default: throw new Error('Неизвестный эффект');
     }
   }
-  const TORCH = { on: 'yoniq', off: 'o\'chiq', blink: 'miltillaydi' };
-  const SOUND = { off: 'o\'chiq', beat: 'zarba', chime: 'jiringlash', boom: 'portlash', siren: 'sirena', track: 'musiqa', countdown: 'sanoq signali' };
+  const TORCH = { on: 'горит', off: 'выключен', blink: 'мигает' };
+  const SOUND = { off: 'выключен', beat: 'удары', chime: 'звон', boom: 'взрыв', siren: 'сирена', track: 'музыка', countdown: 'сигналы отсчёта' };
 
   /* ---------- Boshqaruv elementlari ---------- */
 
   document.querySelectorAll('[data-card]').forEach((card) => {
-    const run = el('button', { type: 'button', textContent: 'Ishga tushirish' });
-    const add = el('button', { type: 'button', className: 'add', textContent: '+ Ssenariy' });
+    const run = el('button', { type: 'button', textContent: 'Запустить' });
+    const add = el('button', { type: 'button', className: 'add', textContent: '+ В сценарий' });
     run.dataset.run = add.dataset.add = card.dataset.card;
     card.append(el('div', { className: 'actions' }, run, add));
   });
@@ -184,7 +184,7 @@
 
   const tiles = [];
   function build() {
-    document.title = `${config.eventName} – boshqaruv`;
+    document.title = `${config.eventName} – управление`;
     $('logo-text').value = config.finalText;
     config.presetColors.slice(0, 9).forEach((p, i) => {
       const dot = el('i', {});
@@ -217,9 +217,9 @@
       const res = await fetch('/api/logo', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      toast(`Rasm yuklandi (${Math.ceil(data.bytes / 1024)} KB)`);
+      toast(`Картинка загружена (${Math.ceil(data.bytes / 1024)} КБ)`);
     } catch (err) {
-      toast(err.name === 'InvalidStateError' ? 'Bu faylni rasm sifatida ochib bo\'lmadi' : `Rasm yuklanmadi: ${err.message}`);
+      toast(err.name === 'InvalidStateError' ? 'Этот файл не открывается как картинка' : `Картинка не загружена: ${err.message}`);
     }
     e.target.value = ''; // shu faylni yana tanlash mumkin bo'lsin
   };
@@ -228,14 +228,14 @@
     const file = e.target.files[0];
     if (!file) return;
     try {
-      if (file.size > 4 * 1024 * 1024) throw new Error('4 MB dan katta');
+      if (file.size > 4 * 1024 * 1024) throw new Error('больше 4 МБ');
       // Telefonlarga yubormasdan oldin ochilishini tekshiramiz
       const audio = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await file.arrayBuffer());
       const res = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
       if (!res.ok) throw new Error((await res.json()).error);
-      toast(`Musiqa yuklandi (${Math.round(audio.duration)} s). Telefonlar olib bo'lishi uchun 15 soniya kuting.`);
+      toast(`Музыка загружена (${Math.round(audio.duration)} с). Подождите 15 секунд, пока телефоны её скачают.`);
     } catch (err) {
-      toast(`Musiqa yuklanmadi: ${err.name === 'EncodingError' ? 'format tushunarsiz, MP3 bering' : err.message}`);
+      toast(`Музыка не загружена: ${err.name === 'EncodingError' ? 'непонятный формат, дайте MP3' : err.message}`);
     }
     e.target.value = '';
   };
@@ -247,11 +247,11 @@
   /** Fayldan yoki xotiradan kelgan ro'yxatni tekshiradi; yaroqsiz bo'lsa xato tashlaydi. */
   function parseCues(json) {
     const data = JSON.parse(json);
-    if (!data || !Array.isArray(data.cues)) throw new Error('Bu ssenariy fayli emas');
+    if (!data || !Array.isArray(data.cues)) throw new Error('Это не файл сценария');
     return data.cues.map((c) => {
-      if (!c || (!c.effect && !c.torch && !c.sound)) throw new Error('Bo\'sh qadam bor');
-      if (c.torch && !TORCH[c.torch.mode]) throw new Error('Fonar rejimi noto\'g\'ri');
-      if (c.sound && !SOUND[c.sound.mode]) throw new Error('Ovoz turi noto\'g\'ri');
+      if (!c || (!c.effect && !c.torch && !c.sound)) throw new Error('Есть пустой шаг');
+      if (c.torch && !TORCH[c.torch.mode]) throw new Error('Неверный режим фонарика');
+      if (c.sound && !SOUND[c.sound.mode]) throw new Error('Неверный тип звука');
       if (c.effect) describe(c.effect);
       return { name: String(c.name || ''), effect: c.effect || null, torch: c.torch || null, sound: c.sound || null };
     });
@@ -298,8 +298,8 @@
 
   function drawNext() {
     $('next').disabled = !cues.length;
-    $('next-label').textContent = !cues.length ? 'Keyingi'
-      : next < cues.length ? `Keyingi: ${cues[next].name || `${next + 1}-qadam`}` : 'Tugadi. Boshiga qaytish';
+    $('next-label').textContent = !cues.length ? 'Далее'
+      : next < cues.length ? `Далее: ${cues[next].name || `Шаг ${next + 1}`}` : 'Конец. Вернуться в начало';
   }
 
   function drawCues() {
@@ -315,24 +315,24 @@
     const dot = el('i', {});
     dot.style.background = (cue.effect && cue.effect.color) || '#000';
 
-    const name = el('input', { type: 'text', value: cue.name, ariaLabel: 'Qadam nomi' });
+    const name = el('input', { type: 'text', value: cue.name, ariaLabel: 'Название шага' });
     name.oninput = () => {
       cue.name = name.value;
       localStorage.setItem('cues', cuesJson());
       drawNext();
     };
 
-    const torch = el('select', { ariaLabel: 'Fonar' },
-      new Option('Fonar: o\'zgarmaydi', ''), new Option('Fonar: yoqish', 'on'),
-      new Option('Fonar: o\'chirish', 'off'), new Option('Fonar: miltillash', 'blink'));
+    const torch = el('select', { ariaLabel: 'Фонарик' },
+      new Option('Фонарик: —', ''), new Option('Фонарик: вкл', 'on'),
+      new Option('Фонарик: выкл', 'off'), new Option('Фонарик: мигать', 'blink'));
     torch.value = cue.torch ? cue.torch.mode : '';
     torch.onchange = () => {
       cue.torch = torch.value ? { mode: torch.value, hz: +$('torch-hz').value } : null;
       cuesChanged();
     };
 
-    const sound = el('select', { ariaLabel: 'Ovoz' }, new Option('Ovoz: o\'zgarmaydi', ''),
-      ...Object.keys(SOUND).map((mode) => new Option(`Ovoz: ${SOUND[mode]}`, mode)));
+    const sound = el('select', { ariaLabel: 'Звук' }, new Option('Звук: —', ''),
+      ...Object.keys(SOUND).map((mode) => new Option(`Звук: ${SOUND[mode]}`, mode)));
     sound.value = cue.sound ? cue.sound.mode : '';
     sound.onchange = () => {
       cue.sound = sound.value ? soundOf(sound.value) : null;
@@ -344,19 +344,19 @@
       sound.options[0].disabled = !cue.torch;
     }
 
-    const about = cue.effect ? describe(cue.effect) : 'Effekt o\'zgarmaydi';
+    const about = cue.effect ? describe(cue.effect) : 'Эффект без изменений';
     return el('li', { className: `cue${i === next ? ' next' : ''}${i === live ? ' live' : ''}` },
-      el('div', { className: 'row' }, dot, name, button('▶', 'Ishga tushirish', () => fire(i))),
+      el('div', { className: 'row' }, dot, name, button('▶', 'Запустить', () => fire(i))),
       el('div', { className: 'row' }, el('div', { className: 'muted', textContent: about, title: about }),
-        button('↑', 'Yuqoriga', () => move(i, -1), i === 0),
-        button('↓', 'Pastga', () => move(i, 1), i === cues.length - 1),
-        button('✕', 'O\'chirib tashlash', () => move(i, 0))),
+        button('↑', 'Вверх', () => move(i, -1), i === 0),
+        button('↓', 'Вниз', () => move(i, 1), i === cues.length - 1),
+        button('✕', 'Удалить', () => move(i, 0))),
       el('div', { className: 'row' }, torch, sound));
   }
 
   $('cue-save').onclick = () => {
     const url = URL.createObjectURL(new Blob([cuesJson()], { type: 'application/json' }));
-    el('a', { href: url, download: 'ssenariy.json' }).click();
+    el('a', { href: url, download: 'scenariy.json' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   $('cue-load').onchange = async (e) => {
@@ -367,9 +367,9 @@
       next = 0;
       live = -1;
       cuesChanged();
-      toast(`Ssenariy yuklandi: ${cues.length} qadam`);
+      toast(`Сценарий загружен: шагов ${cues.length}`);
     } catch (err) {
-      toast(`Ssenariy yuklanmadi: ${err instanceof SyntaxError ? 'JSON buzilgan' : err.message}`);
+      toast(`Сценарий не загружен: ${err instanceof SyntaxError ? 'JSON повреждён' : err.message}`);
     }
     e.target.value = '';
   };
@@ -411,7 +411,7 @@
       if (digit.textContent !== text) digit.textContent = text;
     });
     const torch = timeline.at('torch', now);
-    const text = `Hozir: ${describe(effect)}. Fonar: ${TORCH[torch.mode]}. Ovoz: ${SOUND[timeline.at('sound', now).mode]}.`;
+    const text = `Сейчас: ${describe(effect)}. Фонарик: ${TORCH[torch.mode]}. Звук: ${SOUND[timeline.at('sound', now).mode]}.`;
     if ($('now').textContent !== text) $('now').textContent = text;
   }
 

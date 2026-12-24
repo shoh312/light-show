@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
-<title>Yorug'lik shousi</title>
+<title>Световое шоу</title>
 <link rel="icon" href="/assets/logo.svg">
 <style>
 *{box-sizing:border-box}
@@ -33,21 +33,21 @@ legend{padding:0;margin-bottom:10px;color:#b9bcc8}
 </head>
 <body>
 <main id="join">
-  <h1 id="event">Yorug'lik shousi</h1>
+  <h1 id="event">Световое шоу</h1>
   <fieldset>
-    <legend>Qayerda o'tiribsiz?</legend>
-    <div class="sahna">Sahna</div>
+    <legend>Где вы сидите?</legend>
+    <div class="sahna">Сцена</div>
     <div id="zones"></div>
   </fieldset>
-  <p class="warn">Ekran yorqinligini va ovozni maksimal qiling, telefonni zalga qaratib ushlab turing.
-    <b>Diqqat: miltillovchi yorug'lik bo'ladi.</b></p>
-  <p class="warn" id="lock" hidden>Ekran o'chib qolmasligi uchun telefon sozlamasida avtomatik qulflashni 5 daqiqa yoki undan uzoqroq qiling.</p>
+  <p class="warn">Сделайте яркость экрана и громкость максимальными, держите телефон экраном к залу.
+    <b>Внимание: будут вспышки света.</b></p>
+  <p class="warn" id="lock" hidden>Чтобы экран не гас, поставьте в настройках телефона автоблокировку на 5 минут или дольше.</p>
   <div>
     <p id="hint" role="alert"></p>
-    <button id="go" type="button">Qo'shilish</button>
+    <button id="go" type="button">Присоединиться</button>
   </div>
 </main>
-<div id="show" hidden><div id="status">Ulanmoqda...</div></div>
+<div id="show" hidden><div id="status">Подключение...</div></div>
 <script src="/vendor/socket.io.js"></script>
 <script src="/shared/effects.js"></script>
 <script src="/shared/sync.js"></script>

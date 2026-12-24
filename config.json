@@ -1,26 +1,68 @@
 {
-  "eventName": "Yorug'lik shousi",
+  "eventName": "Световое шоу",
   "publicUrl": "",
   "port": 3000,
   "leadMs": 300,
   "logo": "/assets/logo.svg",
-  "finalText": "Rahmat!",
+  "finalText": "Спасибо!",
   "zones": [
-    { "id": "A", "name": "A sektor" },
-    { "id": "B", "name": "B sektor" },
-    { "id": "C", "name": "C sektor" },
-    { "id": "D", "name": "D sektor" },
-    { "id": "E", "name": "E sektor" }
+    {
+      "id": "A",
+      "name": "Сектор A"
+    },
+    {
+      "id": "B",
+      "name": "Сектор B"
+    },
+    {
+      "id": "C",
+      "name": "Сектор C"
+    },
+    {
+      "id": "D",
+      "name": "Сектор D"
+    },
+    {
+      "id": "E",
+      "name": "Сектор E"
+    }
   ],
   "presetColors": [
-    { "name": "Oq", "color": "#ffffff" },
-    { "name": "Qizil", "color": "#ff0000" },
-    { "name": "Ko'k", "color": "#0030ff" },
-    { "name": "Yashil", "color": "#00d030" },
-    { "name": "Oltin", "color": "#ffae00" },
-    { "name": "Binafsha", "color": "#9000ff" },
-    { "name": "Pushti", "color": "#ff1080" },
-    { "name": "Moviy", "color": "#00c8ff" },
-    { "name": "To'q sariq", "color": "#ff5000" }
+    {
+      "name": "Белый",
+      "color": "#ffffff"
+    },
+    {
+      "name": "Красный",
+      "color": "#ff0000"
+    },
+    {
+      "name": "Синий",
+      "color": "#0030ff"
+    },
+    {
+      "name": "Зелёный",
+      "color": "#00d030"
+    },
+    {
+      "name": "Золотой",
+      "color": "#ffae00"
+    },
+    {
+      "name": "Фиолетовый",
+      "color": "#9000ff"
+    },
+    {
+      "name": "Розовый",
+      "color": "#ff1080"
+    },
+    {
+      "name": "Голубой",
+      "color": "#00c8ff"
+    },
+    {
+      "name": "Оранжевый",
+      "color": "#ff5000"
+    }
   ]
 }

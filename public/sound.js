@@ -152,7 +152,7 @@
       var p = media.play();
       if (p && p.then) p.then(function () { media.pause(); }, function () {});
       if ('mediaSession' in navigator && window.MediaMetadata) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artist: 'Yorug\'lik shousi' });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artist: 'Световое шоу' });
       }
       this.resume();
     },

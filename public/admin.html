@@ -1,27 +1,27 @@
 <!doctype html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boshqaruv paneli</title>
+<title>Панель управления</title>
 <link rel="icon" href="/assets/logo.svg">
 <link rel="stylesheet" href="/admin.css">
 </head>
 <body>
 <form id="login" hidden>
-  <h1>Boshqaruv paneli</h1>
-  <label for="password">Parol</label>
+  <h1>Панель управления</h1>
+  <label for="password">Пароль</label>
   <input id="password" type="password" autocomplete="current-password" required>
-  <button class="primary">Kirish</button>
+  <button class="primary">Войти</button>
   <p id="login-error" role="alert"></p>
 </form>
 
 <div id="panel" hidden>
   <header>
     <div class="stats">
-      <div class="total"><b id="total">0</b> ulangan</div>
-      <div><b id="torches">0</b> fonarli</div>
-      <div id="link" class="ok">Aloqa bor</div>
+      <div class="total"><b id="total">0</b> подключено</div>
+      <div><b id="torches">0</b> с фонариком</div>
+      <div id="link" class="ok">Связь есть</div>
     </div>
     <button id="stop" type="button">STOP <kbd>Esc</kbd></button>
   </header>
@@ -34,107 +34,107 @@
       </div>
 
       <div class="card">
-        <h2>Rang</h2>
+        <h2>Цвет</h2>
         <div class="row" id="presets"></div>
         <div class="row">
-          <label class="inline">Asosiy rang <input type="color" id="main" value="#ffffff"></label>
-          <button type="button" data-run="color">Shu rangni yoqish</button>
-          <button type="button" class="add" data-add="color">+ Ssenariy</button>
+          <label class="inline">Основной цвет <input type="color" id="main" value="#ffffff"></label>
+          <button type="button" data-run="color">Включить этот цвет</button>
+          <button type="button" class="add" data-add="color">+ В сценарий</button>
           <span class="grow"></span>
-          <button type="button" data-run="blackout">Ekranlarni o'chirish</button>
-          <button type="button" class="add" data-add="blackout">+ Ssenariy</button>
+          <button type="button" data-run="blackout">Погасить экраны</button>
+          <button type="button" class="add" data-add="blackout">+ В сценарий</button>
         </div>
-        <p class="muted">Puls, strobe, BPM, to'lqin va uchqun ham asosiy rangda ishlaydi.</p>
+        <p class="muted">Пульс, стробоскоп, BPM, волна и искры тоже работают в основном цвете.</p>
       </div>
 
       <div class="grid">
         <div class="card" data-card="pulse">
-          <h2>Puls</h2>
-          <label>Davri <output></output><input type="range" id="pulse-period" min="1" max="10" step="0.5" value="3" data-unit=" s"></label>
+          <h2>Пульс</h2>
+          <label>Период <output></output><input type="range" id="pulse-period" min="1" max="10" step="0.5" value="3" data-unit=" с"></label>
         </div>
         <div class="card" data-card="strobe">
-          <h2>Strobe</h2>
-          <label>Chastota <output></output><input type="range" id="strobe-hz" min="0.5" max="3" step="0.5" value="2" data-unit=" Hz"></label>
+          <h2>Стробоскоп</h2>
+          <label>Частота <output></output><input type="range" id="strobe-hz" min="0.5" max="3" step="0.5" value="2" data-unit=" Гц"></label>
         </div>
         <div class="card" data-card="bpm">
           <h2>BPM</h2>
-          <label>Temp <output></output><input type="range" id="bpm-bpm" min="30" max="180" step="1" value="120" data-unit=" BPM"></label>
+          <label>Темп <output></output><input type="range" id="bpm-bpm" min="30" max="180" step="1" value="120" data-unit=" BPM"></label>
         </div>
         <div class="card" data-card="sparkle">
-          <h2>Uchqun</h2>
-          <label>Zichlik <output></output><input type="range" id="sparkle-density" min="2" max="60" step="1" value="15" data-unit="%"></label>
+          <h2>Искры</h2>
+          <label>Плотность <output></output><input type="range" id="sparkle-density" min="2" max="60" step="1" value="15" data-unit="%"></label>
         </div>
         <div class="card" data-card="wave">
-          <h2>To'lqin</h2>
-          <label>Yo'nalish <select id="wave-dir"><option value="forward">Oldindan orqaga</option><option value="backward">Orqadan oldinga</option></select></label>
-          <label>Har bir zonada <output></output><input type="range" id="wave-step" min="100" max="2000" step="50" value="400" data-unit=" ms"></label>
+          <h2>Волна</h2>
+          <label>Направление <select id="wave-dir"><option value="forward">Спереди назад</option><option value="backward">Сзади вперёд</option></select></label>
+          <label>На каждую зону <output></output><input type="range" id="wave-step" min="100" max="2000" step="50" value="400" data-unit=" мс"></label>
         </div>
         <div class="card" data-card="split">
-          <h2>Bo'linish</h2>
+          <h2>Разделение</h2>
           <div class="row" id="split"></div>
         </div>
         <div class="card" data-card="logo">
-          <h2>Logotip va matn</h2>
-          <label>Matn <input type="text" id="logo-text" maxlength="120"></label>
-          <label class="inline"><input type="checkbox" id="logo-image" checked> Rasm bilan</label>
-          <label class="inline"><input type="checkbox" id="logo-flash"> Oq chaqnash bilan</label>
-          <div class="row"><img id="logo-preview" alt="Joriy logotip"><label class="file">Rasm yuklash<input type="file" id="logo-file" accept="image/*"></label></div>
+          <h2>Логотип и текст</h2>
+          <label>Текст <input type="text" id="logo-text" maxlength="120"></label>
+          <label class="inline"><input type="checkbox" id="logo-image" checked> С картинкой</label>
+          <label class="inline"><input type="checkbox" id="logo-flash"> С белой вспышкой</label>
+          <div class="row"><img id="logo-preview" alt="Текущий логотип"><label class="file">Загрузить картинку<input type="file" id="logo-file" accept="image/*"></label></div>
         </div>
         <div class="card" data-card="countdown">
-          <h2>Sanoq 10 → 0</h2>
-          <label>Oxirida <select id="count-then">
-            <option value="final">Oq chaqnash + logotip</option>
-            <option value="logo">Logotip va matn</option>
-            <option value="color">Asosiy rang</option>
-            <option value="pulse">Puls</option>
-            <option value="strobe">Strobe</option>
+          <h2>Отсчёт 10 → 0</h2>
+          <label>В конце <select id="count-then">
+            <option value="final">Белая вспышка + логотип</option>
+            <option value="logo">Логотип и текст</option>
+            <option value="color">Основной цвет</option>
+            <option value="pulse">Пульс</option>
+            <option value="strobe">Стробоскоп</option>
             <option value="bpm">BPM</option>
-            <option value="wave">To'lqin</option>
-            <option value="sparkle">Uchqun</option>
-            <option value="split">Bo'linish</option>
-            <option value="blackout">Qorong'ilik</option>
+            <option value="wave">Волна</option>
+            <option value="sparkle">Искры</option>
+            <option value="split">Разделение</option>
+            <option value="blackout">Темнота</option>
           </select></label>
-          <label class="inline"><input type="checkbox" id="count-sound" checked> Ovozli signal bilan</label>
-          <p class="muted">Effekt sozlamalari o'z kartasidan olinadi.</p>
+          <label class="inline"><input type="checkbox" id="count-sound" checked> Со звуковым сигналом</label>
+          <p class="muted">Настройки эффекта берутся из его карточки.</p>
         </div>
       </div>
 
       <div class="card">
-        <h2>Fonar (Android)</h2>
+        <h2>Фонарик (Android)</h2>
         <div class="row">
-          <button type="button" data-torch="on">Yoqish</button>
-          <button type="button" data-torch="off">O'chirish</button>
-          <button type="button" data-torch="blink">Miltillash</button>
-          <label class="grow">Chastota <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="1" data-unit=" Hz"></label>
+          <button type="button" data-torch="on">Включить</button>
+          <button type="button" data-torch="off">Выключить</button>
+          <button type="button" data-torch="blink">Мигать</button>
+          <label class="grow">Частота <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="1" data-unit=" Гц"></label>
         </div>
       </div>
 
       <div class="card">
-        <h2>Ovoz (telefonlardan)</h2>
+        <h2>Звук (из телефонов)</h2>
         <div class="row">
-          <button type="button" data-sound="beat">Zarba (BPM)</button>
-          <button type="button" data-sound="chime">Jiringlash</button>
-          <button type="button" data-sound="boom">Portlash</button>
-          <button type="button" data-sound="siren">Sirena</button>
-          <button type="button" data-sound="track" id="track-play" disabled>Musiqa</button>
-          <label class="file">Musiqa yuklash<input type="file" id="track-file" accept="audio/*"></label>
+          <button type="button" data-sound="beat">Удары (BPM)</button>
+          <button type="button" data-sound="chime">Звон</button>
+          <button type="button" data-sound="boom">Взрыв</button>
+          <button type="button" data-sound="siren">Сирена</button>
+          <button type="button" data-sound="track" id="track-play" disabled>Музыка</button>
+          <label class="file">Загрузить музыку<input type="file" id="track-file" accept="audio/*"></label>
           <span class="grow"></span>
-          <button type="button" data-sound="off">Ovozni o'chirish</button>
+          <button type="button" data-sound="off">Выключить звук</button>
         </div>
-        <p class="muted">Zarba tempi BPM kartasidan olinadi. Musiqa: 4 MB gacha, 1 daqiqagacha bo'lgani ma'qul.</p>
+        <p class="muted">Темп ударов берётся из карточки BPM. Музыка: до 4 МБ. Она продолжает играть, даже если человек свернул браузер.</p>
       </div>
     </section>
 
     <section class="cues">
       <button id="next" type="button"><span id="next-label"></span> <kbd>Space</kbd></button>
       <div class="row">
-        <h2 class="grow">Ssenariy</h2>
-        <button type="button" id="cue-save">Saqlash</button>
-        <label class="file">Yuklash<input type="file" id="cue-load" accept=".json,application/json"></label>
+        <h2 class="grow">Сценарий</h2>
+        <button type="button" id="cue-save">Сохранить</button>
+        <label class="file">Загрузить<input type="file" id="cue-load" accept=".json,application/json"></label>
       </div>
       <ol id="cues"></ol>
-      <p class="muted" id="cues-empty">Ssenariy bo'sh. Effektni sozlab, "+ Ssenariy" tugmasini bosing.</p>
-      <p class="muted"><kbd>1</kbd>–<kbd>9</kbd> tayyor ranglar</p>
+      <p class="muted" id="cues-empty">Сценарий пуст. Настройте эффект и нажмите «+ В сценарий».</p>
+      <p class="muted"><kbd>1</kbd>–<kbd>9</kbd> готовые цвета</p>
     </section>
   </main>
 </div>

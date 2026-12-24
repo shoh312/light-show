@@ -7,19 +7,19 @@ class CommandError extends Error {}
 
 function number(value, min, max, name) {
   const n = Number(value);
-  if (value === null || value === '' || !Number.isFinite(n)) throw new CommandError(`"${name}" son bo'lishi kerak`);
+  if (value === null || value === '' || !Number.isFinite(n)) throw new CommandError(`"${name}" должно быть числом`);
   return Math.min(max, Math.max(min, n));
 }
 
 function color(value) {
   if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) {
-    throw new CommandError('Rang #rrggbb ko\'rinishida bo\'lishi kerak');
+    throw new CommandError('Цвет должен быть в формате #rrggbb');
   }
   return value.toLowerCase();
 }
 
 function normalizeEffect(e, zones, nested = false) {
-  if (!e || typeof e !== 'object') throw new CommandError('Effekt noto\'g\'ri');
+  if (!e || typeof e !== 'object') throw new CommandError('Неверный эффект');
   switch (e.type) {
     case 'blackout': return { type: 'blackout' };
     case 'color': return { type: 'color', color: color(e.color) };
@@ -45,20 +45,20 @@ function normalizeEffect(e, zones, nested = false) {
       flash: e.flash === true,
     };
     case 'countdown':
-      if (nested) throw new CommandError('Sanoqdan keyin yana sanoq bo\'lmaydi');
+      if (nested) throw new CommandError('После отсчёта не может идти ещё один отсчёт');
       return {
         type: 'countdown',
         from: Math.round(number(e.from ?? 10, 1, 60, 'from')),
         then: normalizeEffect(e.then || { type: 'blackout' }, zones, true),
       };
-    default: throw new CommandError(`Noma'lum effekt: ${String(e.type).slice(0, 30)}`);
+    default: throw new CommandError(`Неизвестный эффект: ${String(e.type).slice(0, 30)}`);
   }
 }
 
 function normalizeTorch(t) {
   if (t && (t.mode === 'on' || t.mode === 'off')) return { mode: t.mode };
   if (t && t.mode === 'blink') return { mode: 'blink', hz: number(t.hz ?? 1, 0.5, MAX_HZ, 'hz') };
-  throw new CommandError('Fonar buyrug\'i noto\'g\'ri');
+  throw new CommandError('Неверная команда фонарика');
 }
 
 function normalizeSound(s) {
@@ -66,7 +66,7 @@ function normalizeSound(s) {
     case 'off': case 'chime': case 'boom': case 'siren': case 'track': return { mode: s.mode };
     case 'beat': return { mode: 'beat', bpm: number(s.bpm, 30, 240, 'bpm') };
     case 'countdown': return { mode: 'countdown', from: Math.round(number(s.from ?? 10, 1, 60, 'from')) };
-    default: throw new CommandError('Ovoz buyrug\'i noto\'g\'ri');
+    default: throw new CommandError('Неверная команда звука');
   }
 }
 

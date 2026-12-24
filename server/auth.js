@@ -24,11 +24,11 @@ function createAuth(password) {
     const t = Date.now();
     for (const [ip, f] of fails) if (f.until < t) fails.delete(ip);
     const f = fails.get(req.ip) || { count: 0, until: t + 60000 };
-    if (f.count >= MAX_FAILS) return res.status(429).json({ error: 'Juda ko\'p urinish. Bir daqiqa kuting.' });
+    if (f.count >= MAX_FAILS) return res.status(429).json({ error: 'Слишком много попыток. Подождите минуту.' });
     if (!equal(req.body?.password ?? '', password)) {
       f.count++;
       fails.set(req.ip, f);
-      return res.status(401).json({ error: 'Parol noto\'g\'ri' });
+      return res.status(401).json({ error: 'Неверный пароль' });
     }
     // SameSite=Strict: begona saytlar admin nomidan so'rov yubora olmaydi
     res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'strict', secure: req.secure, maxAge: 7 * 864e5 });
@@ -36,7 +36,7 @@ function createAuth(password) {
   };
 
   const requireAdmin = (req, res, next) =>
-    isAdmin(req.headers.cookie) ? next() : res.status(401).json({ error: 'Ruxsat yo\'q' });
+    isAdmin(req.headers.cookie) ? next() : res.status(401).json({ error: 'Нет доступа' });
 
   return { login, requireAdmin, isAdmin };
 }

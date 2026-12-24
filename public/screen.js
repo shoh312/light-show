@@ -22,8 +22,8 @@
       if (two) {
         $('wifi').innerHTML = qr.wifi.svg;
         $('ssid').textContent = qr.wifi.ssid;
-        $('pass').textContent = qr.wifi.password ? 'Parol: ' + qr.wifi.password : '';
-        document.querySelector('.steps').textContent = 'Avval 1-QR bilan Wi-Fi\'ga ulaning, mobil internetni o\'chiring. Keyin 2-QR bilan saytni ochib, "Qo\'shilish" tugmasini bosing.';
+        $('pass').textContent = qr.wifi.password ? 'Пароль: ' + qr.wifi.password : '';
+        document.querySelector('.steps').textContent = 'Сначала подключитесь к Wi-Fi по первому QR-коду и выключите мобильный интернет. Затем откройте сайт по второму QR-коду и нажмите «Присоединиться».';
       }
     } catch (e) { setTimeout(loadInfo, 2000); }
   }

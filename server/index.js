@@ -86,7 +86,7 @@ function imageType(buf) {
 
 app.post('/api/logo', auth.requireAdmin, express.raw({ type: () => true, limit: '1mb' }), (req, res) => {
   const type = Buffer.isBuffer(req.body) && imageType(req.body);
-  if (!type) return res.status(400).json({ error: 'Faqat PNG, JPEG yoki WebP rasm' });
+  if (!type) return res.status(400).json({ error: 'Только картинки PNG, JPEG или WebP' });
   uploadedLogo = { type, data: req.body };
   logoUrl = `/logo?v=${Date.now()}`;
   io.to('show').emit('logo', logoUrl);
@@ -95,7 +95,7 @@ app.post('/api/logo', auth.requireAdmin, express.raw({ type: () => true, limit: 
 });
 
 app.post('/api/track', auth.requireAdmin, express.raw({ type: () => true, limit: '4mb' }), (req, res) => {
-  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Fayl bo\'sh' });
+  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Файл пустой' });
   track = { url: `/track?v=${Date.now()}`, data: req.body };
   io.to('show').emit('track', track.url);
   adminIo.emit('track', track.url);
@@ -118,7 +118,7 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   const status = err.status || 500;
   if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 413 ? 'Fayl juda katta' : 'So\'rovda xato' });
+  res.status(status).json({ error: status === 413 ? 'Файл слишком большой' : 'Ошибка в запросе' });
 });
 
 /* ---------- Socket.IO ---------- */

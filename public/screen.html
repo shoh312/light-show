@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katta ekran</title>
+<title>Большой экран</title>
 <link rel="icon" href="/assets/logo.svg">
 <style>
 *{box-sizing:border-box}
@@ -23,7 +23,7 @@ h1{margin:0 0 3vh;font-size:min(5vw,9vh);line-height:1.05;letter-spacing:-.02em;
 #url{font-size:min(2.2vw,4vh);color:#ffc53d;overflow-wrap:anywhere}
 .steps{margin:1.5vh 0 5vh;font-size:min(1.9vw,3.4vh);line-height:1.4;color:#c3c6d1}
 .count{font-size:min(2.6vw,4.6vh);line-height:1}
-#count{display:inline-block;font-size:min(11vw,20vh);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:0 .12em}
+#count{display:inline-block;margin-top:1vh;font-size:min(11vw,20vh);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 #count.up{animation:up .5s ease-out}
 @keyframes up{30%{color:#ffc53d;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#count.up{animation:none}}
@@ -37,22 +37,22 @@ h1{margin:0 0 3vh;font-size:min(5vw,9vh);line-height:1.05;letter-spacing:-.02em;
   <div class="qrs">
     <figure id="wifi-box" hidden>
       <div class="qr" id="wifi"></div>
-      <figcaption>1. Wi-Fi'ga ulaning<br><b id="ssid"></b><br><span id="pass"></span></figcaption>
+      <figcaption>1. Подключитесь к Wi-Fi<br><b id="ssid"></b><br><span id="pass"></span></figcaption>
     </figure>
     <figure>
       <div class="qr" id="qr"></div>
-      <figcaption id="site-cap" hidden>2. Saytni oching</figcaption>
+      <figcaption id="site-cap" hidden>2. Откройте сайт</figcaption>
     </figure>
   </div>
   <div class="info">
     <h1 id="event"></h1>
     <div id="url"></div>
-    <p class="steps">Telefon kamerasini QR kodga tuting, sektoringizni tanlang va "Qo'shilish" tugmasini bosing.</p>
-    <div class="count">Ulangan:<span id="count">0</span>kishi</div>
+    <p class="steps">Наведите камеру телефона на QR-код, выберите свой сектор и нажмите «Присоединиться».</p>
+    <div class="count">Подключено<br><span id="count">0</span></div>
   </div>
 </main>
 <div id="stage" hidden></div>
-<div id="offline" hidden>Server bilan aloqa yo'q</div>
+<div id="offline" hidden>Нет связи с сервером</div>
 <script src="/vendor/socket.io.js"></script>
 <script src="/shared/effects.js"></script>
 <script src="/shared/sync.js"></script>
