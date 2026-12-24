@@ -33,9 +33,35 @@
         <p id="now" class="muted"></p>
       </div>
 
+      <div class="card quick">
+        <h2>Цвета <span class="muted">(клавиши 1–9)</span></h2>
+        <div class="row" id="presets"></div>
+        <h2>Эффекты</h2>
+        <div class="big">
+          <button type="button" class="hot" data-quick="disco">🎉 Дискотека<small>24 цвета + фонарик мигает</small></button>
+          <button type="button" data-quick="rainbow">🌈 Радуга<small>все вместе меняют цвет</small></button>
+          <button type="button" data-quick="mix">🎨 Разноцветный<small>у каждого свой цвет</small></button>
+          <button type="button" data-run="pulse">Пульс<small>плавно гаснет и загорается</small></button>
+          <button type="button" data-run="wave">Волна<small>по секторам</small></button>
+          <button type="button" data-run="sparkle">Искры<small>случайные вспышки</small></button>
+          <button type="button" data-run="countdown">Отсчёт 10 → 0<small>и финал</small></button>
+          <button type="button" data-run="final">Финал<small>вспышка + логотип</small></button>
+          <button type="button" data-run="blackout">Темнота<small>экраны чёрные</small></button>
+        </div>
+        <h2>Фонарик (Android) и музыка</h2>
+        <div class="big small">
+          <button type="button" data-quick="torch-fast">🔦 Фонарик мигает быстро</button>
+          <button type="button" data-torch="on">🔦 Фонарик горит</button>
+          <button type="button" data-torch="off">Фонарик выкл</button>
+          <button type="button" data-sound="track" class="track-play" disabled>▶ Музыка</button>
+          <button type="button" data-sound="off">Звук выкл</button>
+        </div>
+      </div>
+
+      <details class="card">
+        <summary><h2>Тонкие настройки: свой цвет, скорость, логотип, загрузка музыки</h2></summary>
       <div class="card">
         <h2>Цвет</h2>
-        <div class="row" id="presets"></div>
         <div class="row">
           <label class="inline">Основной цвет <input type="color" id="main" value="#ffffff"></label>
           <button type="button" data-run="color">Включить этот цвет</button>
@@ -69,6 +95,11 @@
           <label>Направление <select id="wave-dir"><option value="forward">Спереди назад</option><option value="backward">Сзади вперёд</option></select></label>
           <label>На каждую зону <output></output><input type="range" id="wave-step" min="100" max="2000" step="50" value="400" data-unit=" мс"></label>
         </div>
+        <div class="card" data-card="rainbow">
+          <h2>Радуга (24 цвета)</h2>
+          <label>Смена цвета <output></output><input type="range" id="rainbow-step" min="0.35" max="5" step="0.05" value="0.5" data-unit=" с"></label>
+          <label class="inline"><input type="checkbox" id="rainbow-mix"> У каждого телефона свой цвет</label>
+        </div>
         <div class="card" data-card="split">
           <h2>Разделение</h2>
           <div class="row" id="split"></div>
@@ -92,6 +123,7 @@
             <option value="wave">Волна</option>
             <option value="sparkle">Искры</option>
             <option value="split">Разделение</option>
+            <option value="rainbow">Радуга</option>
             <option value="blackout">Темнота</option>
           </select></label>
           <label class="inline"><input type="checkbox" id="count-sound" checked> Со звуковым сигналом</label>
@@ -105,7 +137,7 @@
           <button type="button" data-torch="on">Включить</button>
           <button type="button" data-torch="off">Выключить</button>
           <button type="button" data-torch="blink">Мигать</button>
-          <label class="grow">Частота <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="1" data-unit=" Гц"></label>
+          <label class="grow">Частота <output></output><input type="range" id="torch-hz" min="0.5" max="3" step="0.5" value="3" data-unit=" Гц"></label>
         </div>
       </div>
 
@@ -116,13 +148,14 @@
           <button type="button" data-sound="chime">Звон</button>
           <button type="button" data-sound="boom">Взрыв</button>
           <button type="button" data-sound="siren">Сирена</button>
-          <button type="button" data-sound="track" id="track-play" disabled>Музыка</button>
+          <button type="button" data-sound="track" class="track-play" disabled>Музыка</button>
           <label class="file">Загрузить музыку<input type="file" id="track-file" accept="audio/*"></label>
           <span class="grow"></span>
           <button type="button" data-sound="off">Выключить звук</button>
         </div>
         <p class="muted">Темп ударов берётся из карточки BPM. Музыка: до 4 МБ. Она продолжает играть, даже если человек свернул браузер.</p>
       </div>
+      </details>
     </section>
 
     <section class="cues">

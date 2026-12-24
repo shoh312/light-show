@@ -38,6 +38,11 @@ function normalizeEffect(e, zones, nested = false) {
       for (const z of zones) colors[z.id] = color((e.colors || {})[z.id] || '#000000');
       return { type: 'split', colors };
     }
+    case 'rainbow': return {
+      type: 'rainbow',
+      stepMs: number(e.stepMs, Math.ceil(1000 / MAX_HZ), 5000, 'stepMs'),
+      mix: e.mix === true,
+    };
     case 'logo': return {
       type: 'logo',
       text: String(e.text ?? '').slice(0, 120),

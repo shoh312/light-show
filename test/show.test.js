@@ -133,3 +133,23 @@ test('soat farqi notekis tarmoqda ham aniq topiladi', async () => {
   await clock.sync(9, true);
   assert.ok(Math.abs(clock.offset - 123456) < 12, `xato ${clock.offset - 123456}`);
 });
+
+test('raduga: 24 xil rang, 3 Hz dan tez almashmaydi, mix da telefonlar har xil', () => {
+  const { frame, wheel, RAINBOW_COLORS } = require('../public/shared/effects.js');
+  const { normalizeEffect } = require('../server/commands.js');
+  const zones = [{ id: 'A' }];
+  const e = normalizeEffect({ type: 'rainbow', stepMs: 10, mix: false }, zones);
+  assert.ok(e.stepMs >= 1000 / 3, 'stepMs 3 Hz chegarasigacha ko\'tarilishi kerak');
+  const colors = new Set();
+  for (let i = 0; i < RAINBOW_COLORS; i++) colors.add(wheel(i));
+  assert.equal(colors.size, RAINBOW_COLORS);
+  const who = (seed) => ({ zone: 'A', zoneIndex: 0, zoneCount: 1, seed });
+  // bitta slot ichida rang o'zgarmaydi
+  assert.deepEqual(frame(e, 0, who(1)).rgb, frame(e, e.stepMs - 1, who(1)).rgb);
+  assert.notDeepEqual(frame(e, 0, who(1)).rgb, frame(e, e.stepMs, who(1)).rgb);
+  // mix: bir vaqtda turli telefonlarda turli ranglar
+  const m = normalizeEffect({ type: 'rainbow', stepMs: 500, mix: true }, zones);
+  const seen = new Set();
+  for (let s = 0; s < 50; s++) seen.add(frame(m, 1000, who(s * 7919)).rgb.join());
+  assert.ok(seen.size > 10, `mix da ranglar xilma-xil bo'lishi kerak (${seen.size})`);
+});

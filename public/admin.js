@@ -87,7 +87,7 @@
     if (url) $('logo-preview').src = url;
   }
 
-  function showTrack(url) { $('track-play').disabled = !url; }
+  function showTrack(url) { document.querySelectorAll('.track-play').forEach((b) => { b.disabled = !url; }); }
 
   /* ---------- Buyruq yuborish ---------- */
 
@@ -119,6 +119,7 @@
     bpm: () => ({ type: 'bpm', color: main(), bpm: +$('bpm-bpm').value }),
     sparkle: () => ({ type: 'sparkle', color: main(), density: $('sparkle-density').value / 100 }),
     wave: () => ({ type: 'wave', color: main(), direction: $('wave-dir').value, stepMs: +$('wave-step').value }),
+    rainbow: () => ({ type: 'rainbow', stepMs: Math.round($('rainbow-step').value * 1000), mix: $('rainbow-mix').checked }),
     split: () => ({
       type: 'split',
       colors: Object.fromEntries([...$('split').querySelectorAll('input')].map((i) => [i.dataset.zone, i.value])),
@@ -146,6 +147,7 @@
       case 'sparkle': return `Искры, ${Math.round(e.density * 100)}%`;
       case 'wave': return `Волна ${e.direction === 'backward' ? 'сзади вперёд' : 'спереди назад'}, ${e.stepMs} мс`;
       case 'split': return 'Разделение';
+      case 'rainbow': return `${e.mix ? 'Разноцветный зал' : 'Радуга'}, ${e.stepMs / 1000} с`;
       case 'logo': return [e.flash && 'белая вспышка', e.image && 'логотип', e.text && `"${e.text}"`].filter(Boolean).join(' + ');
       case 'countdown': return `Отсчёт ${e.from} → 0, затем: ${describe(e.then)}`;
       default: throw new Error('Неизвестный эффект');
@@ -167,6 +169,15 @@
   document.querySelectorAll('[data-torch]').forEach((b) => {
     b.onclick = () => send({ torch: { mode: b.dataset.torch, hz: +$('torch-hz').value } });
   });
+  // Tezkor tugmalar: bitta bosishda tayyor kombinatsiya
+  const FAST_HZ = Effects.MAX_HZ; // xavfsizlik chegarasidagi eng tez miltillash
+  const quick = {
+    disco: () => ({ effect: { type: 'rainbow', stepMs: 500, mix: true }, torch: { mode: 'blink', hz: FAST_HZ } }),
+    rainbow: () => ({ effect: { ...read.rainbow(), mix: false } }),
+    mix: () => ({ effect: { ...read.rainbow(), mix: true } }),
+    'torch-fast': () => ({ torch: { mode: 'blink', hz: FAST_HZ } }),
+  };
+  document.querySelectorAll('[data-quick]').forEach((b) => { b.onclick = () => send(quick[b.dataset.quick]()); });
   document.querySelectorAll('[data-sound]').forEach((b) => { b.onclick = () => send({ sound: soundOf(b.dataset.sound) }); });
   document.querySelectorAll('input[type=range]').forEach((input) => {
     const output = input.parentNode.querySelector('output');

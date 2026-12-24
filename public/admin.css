@@ -85,3 +85,18 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; pa
   #stop { min-width: 120px; }
   #stop kbd { display: none; }
 }
+
+/* Tezkor boshqaruv: katta, bitta bosishli tugmalar */
+.quick h2 .muted { font-weight: 400; }
+#presets button { min-height: 52px; font-size: 1.05rem; }
+.big { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.big button { min-height: 78px; font-size: 1.15rem; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.big button small { font-weight: 400; font-size: .8rem; color: var(--muted); }
+.big.small button { min-height: 56px; font-size: 1rem; }
+.big button.hot { background: linear-gradient(135deg, #e5202b, #ff9b1f 25%, #2bd96b 50%, #2b7cff 75%, #b52bff); border: 0; color: #fff; text-shadow: 0 1px 3px #000; }
+.big button.hot small { color: #fff; }
+details.card > summary { cursor: pointer; list-style: none; }
+details.card > summary h2 { display: inline; }
+details.card > summary::before { content: '▸ '; color: var(--gold); }
+details.card[open] > summary::before { content: '▾ '; }
+details.card[open] { gap: 14px; }

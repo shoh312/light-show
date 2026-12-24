@@ -18,6 +18,15 @@
   var MAX_BPM = MAX_HZ * 60;
   var SPARK_SLOT = 600; // uchqun: har bir telefon 600 ms da ko'pi bilan bir marta yonadi
   var BLACK = '#000000';
+  var RAINBOW_COLORS = 24; // "Raduga": rang g'ildiragi bo'ylab 24 ta yorqin rang
+
+  // Rang g'ildiragidagi i-rang (to'liq to'yingan), #rrggbb ko'rinishida
+  function wheel(i) {
+    var h = (((i % RAINBOW_COLORS) + RAINBOW_COLORS) % RAINBOW_COLORS) / RAINBOW_COLORS * 6;
+    var x = 1 - Math.abs(h % 2 - 1);
+    var c = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h)];
+    return '#' + c.map(function (v) { return ('0' + Math.round(v * 255).toString(16)).slice(-2); }).join('');
+  }
 
   function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
@@ -90,6 +99,14 @@
         color = effect.colors[who.zone] || BLACK;
         break;
 
+      case 'rainbow': {
+        // Rang soniyasiga MAX_HZ martadan tez almashmaydi. mix: har telefon o'z rangidan boshlaydi
+        var slot = Math.floor(t / Math.max(effect.stepMs, 1000 / MAX_HZ));
+        var offset = effect.mix ? Math.floor(hash(who.seed, -2) * RAINBOW_COLORS) : 0;
+        color = wheel(slot + offset);
+        break;
+      }
+
       case 'sparkle': {
         // Har bir telefonning o'z fazasi bor, shunda uchqunlar bir vaqtda yonmaydi
         var st = t + hash(who.seed, -1) * SPARK_SLOT;
@@ -147,7 +164,7 @@
   }
 
   return {
-    MAX_HZ: MAX_HZ, MAX_BPM: MAX_BPM,
+    MAX_HZ: MAX_HZ, MAX_BPM: MAX_BPM, RAINBOW_COLORS: RAINBOW_COLORS, wheel: wheel,
     frame: frame, torchOn: torchOn, notes: notes, countdownMs: countdownMs
   };
 });
