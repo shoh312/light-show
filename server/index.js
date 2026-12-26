@@ -31,9 +31,6 @@ const show = new Show(config);
 let uploadedLogo = null; // { type, data } - faqat xotirada
 let logoUrl = config.logo || '';
 let track = null; // { url, data } - musiqa, faqat xotirada
-const photos = []; // foto-devor: [{ id, type, data }], faqat xotirada
-let photoSeq = 0;
-const PHOTO_CAP = 200; // eng so'nggi shuncha rasm saqlanadi (xotira ~3 MB)
 
 /* ---------- HTTP ---------- */
 
@@ -105,25 +102,6 @@ app.post('/api/track', auth.requireAdmin, express.raw({ type: () => true, limit:
   res.json({ ok: true });
 });
 
-// Ishtirokchi old kamerasidan bitta rasm: ruxsat telefonning o'zida so'raladi.
-// Shaxsiy ma'lumot yo'q, faqat kichraytirilgan rasm. Auth yo'q (lokal tadbir).
-app.post('/api/photo', express.raw({ type: () => true, limit: '300kb' }), (req, res) => {
-  const type = Buffer.isBuffer(req.body) && imageType(req.body);
-  if (!type) return res.status(400).json({ error: 'Только картинки' });
-  const id = ++photoSeq;
-  photos.push({ id, type, data: req.body });
-  if (photos.length > PHOTO_CAP) photos.shift();
-  io.to('screens').emit('photo', { id });
-  res.json({ ok: true, id });
-});
-
-app.get('/photo/:id', (req, res) => {
-  const p = photos.find((x) => x.id === Number(req.params.id));
-  if (!p) return res.sendStatus(404);
-  res.set({ 'Content-Type': p.type, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
-  res.send(p.data);
-});
-
 app.get('/track', (req, res) => {
   if (!track) return res.sendStatus(404);
   res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
@@ -187,7 +165,7 @@ io.on('connection', (socket) => {
   socket.on('screen', (reply) => {
     if (typeof reply !== 'function') return;
     socket.join(['show', 'screens']);
-    reply({ state: show.state, logoUrl, count: show.participants.size, photos: photos.map((p) => p.id) });
+    reply({ state: show.state, logoUrl, count: show.participants.size });
   });
 
   socket.on('disconnect', () => {
@@ -219,11 +197,6 @@ adminIo.on('connection', (socket) => {
   socket.on('stop', (reply) => {
     broadcast(show.stop());
     if (typeof reply === 'function') reply({ ok: true });
-  });
-
-  socket.on('clearPhotos', () => {
-    photos.length = 0;
-    io.to('screens').emit('photos-clear');
   });
 });
 

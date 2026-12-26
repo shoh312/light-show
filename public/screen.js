@@ -7,17 +7,6 @@
   var timeline = new Sync.Timeline();
   var stage = new Stage($('stage'));
   var socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true, reconnectionDelayMax: 2000 });
-  var wall = $('wall'), WALL_CAP = 150;
-
-  function addPhoto(id) {
-    var img = document.createElement('img');
-    img.src = '/photo/' + id;
-    img.alt = '';
-    img.onerror = function () { img.remove(); };
-    wall.insertBefore(img, wall.firstChild); // eng yangisi oldinda
-    wall.hidden = false;
-    while (wall.children.length > WALL_CAP) wall.removeChild(wall.lastChild);
-  }
   var clock = new Sync.ServerClock(function () { return socket.timeout(2000).emitWithAck('time'); });
 
   async function loadInfo() {
@@ -64,15 +53,12 @@
       timeline.receive(res.state, true);
       stage.setLogo(res.logoUrl);
       setCount(res.count);
-      (res.photos || []).forEach(addPhoto);
     });
   });
   socket.on('disconnect', function () { $('offline').hidden = false; });
   socket.on('state', function (state) { timeline.receive(state); });
   socket.on('logo', function (url) { stage.setLogo(url); });
   socket.on('count', setCount);
-  socket.on('photo', function (p) { addPhoto(p.id); });
-  socket.on('photos-clear', function () { wall.replaceChildren(); wall.hidden = true; });
   setInterval(function () { if (socket.connected) clock.sync(5); }, 20000);
 
   (function render() {

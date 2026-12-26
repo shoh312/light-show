@@ -28,17 +28,11 @@ h1{margin:0 0 3vh;font-size:min(5vw,9vh);line-height:1.05;letter-spacing:-.02em;
 @keyframes up{30%{color:#ffc53d;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#count.up{animation:none}}
 @media (max-aspect-ratio:1/1){#lobby{flex-direction:column}#lobby .qr{width:min(40vh,40vw)}.info{flex:none;width:100%;text-align:center}}
-#wall{position:fixed;inset:0;z-index:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.6vmin;padding:1vmin;overflow:hidden;filter:brightness(.5) saturate(.95)}
-#wall img{width:9vmin;height:9vmin;object-fit:cover;border-radius:1vmin;animation:pop .5s ease-out}
-@keyframes pop{from{transform:scale(0);opacity:0}}
-#lobby{position:relative;z-index:1}
-#lobby .info h1,#lobby .info #url,#lobby .steps,#lobby .count{text-shadow:0 2px 14px #000,0 0 40px #000}
-#stage{position:fixed;inset:0;z-index:3;overflow:hidden;cursor:none}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:none}
 #offline{position:fixed;z-index:2;right:2vw;bottom:2vh;color:#ff9c8a;font-size:2vh}
 </style>
 </head>
 <body>
-<div id="wall" hidden></div>
 <main id="lobby">
   <div class="qrs">
     <figure id="wifi-box" hidden>
