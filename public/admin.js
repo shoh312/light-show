@@ -107,6 +107,10 @@
     if (!socket.connected) toast('Нет связи: STOP отправится, как только связь восстановится');
   }
   $('stop').onclick = stop;
+  $('clear-photos').onclick = function () {
+    if (socket.connected) { socket.emit('clearPhotos'); toast('Фото очищены'); }
+    else toast('Нет связи с сервером');
+  };
 
   /* ---------- Effekt sozlamalarini o'qish ---------- */
 

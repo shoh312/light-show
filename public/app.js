@@ -53,6 +53,7 @@
   // Brauzer sahifani qayta yuklagan bo'lsa (odam boshqa ilovaga o'tib qaytganda bo'ladi)
   if (load('sessionStorage', 'joined')) $('go').textContent = 'Продолжить';
   $('lock').hidden = 'wakeLock' in navigator;
+  if ($('photo-ok') && load('localStorage', 'photo-ok') === '0') $('photo-ok').checked = false;
 
   $('go').onclick = function () {
     var picked = document.querySelector('#zones input:checked');
@@ -69,15 +70,58 @@
     Sound.init();
     fullscreen();
     keepAwake();
-    Torch.init(function (ok) {
-      torchOk = ok;
-      // Ulanish yo'q bo'lsa, holat baribir keyingi "join" bilan ketadi
-      if (socket.connected) socket.emit('torch', ok);
-    });
     connect();
     requestAnimationFrame(render);
     setInterval(playSound, 40);
+
+    // Avval old kameradan rasm (ruxsat telefonda so'raladi), so'ng orqa kameradan fonar:
+    // ikki kamera bir vaqtda ochilib qolmasligi uchun ketma-ket.
+    var wantsPhoto = $('photo-ok') && $('photo-ok').checked && !load('sessionStorage', 'photo-sent');
+    save('localStorage', 'photo-ok', $('photo-ok') && $('photo-ok').checked ? '1' : '0');
+    (wantsPhoto ? captureSelfie() : Promise.resolve()).then(startTorch);
   };
+
+  function startTorch() {
+    Torch.init(function (ok) {
+      torchOk = ok;
+      // Ulanish yo'q bo'lsa, holat baribir keyingi "join" bilan ketadi
+      if (socket && socket.connected) socket.emit('torch', ok);
+    });
+  }
+
+  /* ---------- Katta ekran uchun selfi (ixtiyoriy, ruxsat so'raladi) ---------- */
+
+  function captureSelfie() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve();
+    return navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } } })
+      .then(function (stream) {
+        var video = document.createElement('video');
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+        var stop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); };
+        return video.play()
+          .then(function () { return new Promise(function (r) { setTimeout(r, 350); }); }) // kamera yorishsin
+          .then(function () {
+            var size = 240;
+            var vw = video.videoWidth || size, vh = video.videoHeight || size, s = Math.min(vw, vh);
+            var canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            // kvadrat, markazdan
+            canvas.getContext('2d').drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, size, size);
+            stop();
+            return new Promise(function (r) { canvas.toBlob(r, 'image/webp', 0.7); });
+          })
+          .then(function (blob) {
+            if (!blob) return;
+            save('sessionStorage', 'photo-sent', '1');
+            return fetch('/api/photo', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+          })
+          .catch(function () { stop(); }); // kadr olinmadi
+      })
+      .catch(function () { /* ruxsat berilmadi yoki kamera yo'q - jim o'tkazamiz */ });
+  }
 
   /* ---------- Ekran: to'liq va o'chmaydigan ---------- */
 

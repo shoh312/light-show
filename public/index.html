@@ -24,6 +24,8 @@ legend{padding:0;margin-bottom:10px;color:#b9bcc8}
 #zones input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 .warn{margin:0;color:#d5d7e0;font-size:.95rem}
 .warn b{color:#ffc53d}
+.opt{display:flex;align-items:center;gap:11px;color:#d5d7e0;font-size:1rem;cursor:pointer}
+.opt input{width:24px;height:24px;accent-color:#ffc53d;flex:none}
 #hint{margin:0;min-height:1.45em;text-align:center;color:#ff9c8a;font-size:.95rem}
 #go{width:100%;padding:20px;font:800 1.35rem system-ui,sans-serif;color:#000;background:#fff;border:0;border-radius:16px;cursor:pointer}
 #go:active{background:#ffc53d}
@@ -42,6 +44,7 @@ legend{padding:0;margin-bottom:10px;color:#b9bcc8}
   <p class="warn">Сделайте яркость экрана и громкость максимальными, держите телефон экраном к залу.
     <b>Внимание: будут вспышки света.</b></p>
   <p class="warn" id="lock" hidden>Чтобы экран не гас, поставьте в настройках телефона автоблокировку на 5 минут или дольше.</p>
+  <label class="opt"><input type="checkbox" id="photo-ok" checked> 📸 Моё фото на большом экране <span style="color:#8d90a0">(можно снять)</span></label>
   <div>
     <p id="hint" role="alert"></p>
     <button id="go" type="button">Присоединиться</button>
